@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org) (preloaded format=pdflatex 1980.1.1)  29 NOV 2026 03:56
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org) (preloaded format=pdflatex 1980.1.1)  29 NOV 2026 05:01
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -107,54 +107,66 @@ Package: amsthm 2020/05/29 v2.20.6
 \thm@postskip=\skip55
 \thm@headsep=\skip56
 \dth@everypar=\toks27
-) (/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/tex/latex/l3backend/l3backend-pdftex.def
+)
+\c@hypothesis=\count295
+ (/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count295
+\l__color_backend_stack_int=\count296
 ) (./theory.aux)
 \openout1 = `theory.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 11.
-LaTeX Font Info:    ... okay on input line 11.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 13.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 17.
  (/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 13.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 17.
  (/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
-{/nix/store/fjpn9jz6a0z385a7ss94470gdsimm15s-texlive-2025-r78234-final-env/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2] [3{/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] (./theory.aux)
+{/nix/store/fjpn9jz6a0z385a7ss94470gdsimm15s-texlive-2025-r78234-final-env/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2] [3] [4]
+Overfull \hbox (9.83371pt too wide) in paragraph at lines 253--258
+[]\OT1/cmr/m/n/10.95 The con-nec-tions be-tween ver-tices are de-scribed by a com-bi-na-to-rial map [[],
+ []
+
+[5] [6{/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [7]
+Underfull \hbox (badness 10000) in paragraph at lines 377--379
+[]\OT1/cmr/m/n/10.95 Encyclopedia of Math-e-mat-ics, ``Sprouts'',
+ []
+
+[8] [9] (./theory.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 1800 strings out of 468659
- 26711 string characters out of 5420625
- 439756 words of memory out of 5000000
- 30558 multiletter control sequences out of 15000+600000
- 636372 words of font info for 72 fonts, out of 8000000 for 9000
+ 1856 strings out of 468659
+ 27323 string characters out of 5420625
+ 441756 words of memory out of 5000000
+ 30612 multiletter control sequences out of 15000+600000
+ 637194 words of font info for 75 fonts, out of 8000000 for 9000
  430 hyphenation exceptions out of 8191
- 56i,7n,65p,222b,220s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr12.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr17.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr8.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmss10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on theory.pdf (3 pages, 124454 bytes).
+ 56i,7n,65p,222b,238s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr12.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr17.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmr8.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmss10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmti10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/cm-super/sfrm1095.pfb>
+Output written on theory.pdf (9 pages, 189367 bytes).
 PDF statistics:
- 70 PDF objects out of 1000 (max. 8388607)
- 42 compressed objects within 1 object stream
+ 105 PDF objects out of 1000 (max. 8388607)
+ 65 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 

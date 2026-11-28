@@ -62,6 +62,8 @@ INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmbx12.tfm
 OUTPUT theory.pdf
 INPUT /nix/store/fjpn9jz6a0z385a7ss94470gdsimm15s-texlive-2025-r78234-final-env/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmbx10.tfm
+INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmti10.tfm
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmmi10.tfm
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmsy10.tfm
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmex10.tfm
@@ -72,6 +74,7 @@ INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmss8.tfm
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/jknappen/ec/tcrm1095.tfm
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
+INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/public/cm/cmtt10.tfm
 INPUT theory.aux
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
@@ -83,4 +86,7 @@ INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmss10.pfb
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmsy10.pfb
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmsy8.pfb
+INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmti10.pfb
+INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/cm/cmtt10.pfb
+INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/amsfonts/symbols/msbm10.pfb
 INPUT /nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/type1/public/cm-super/sfrm1095.pfb

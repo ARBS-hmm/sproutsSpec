@@ -1,12 +1,16 @@
+% SPDX-License-Identifier: CC-BY-4.0
+% Copyright 2026 Aayush Regmi
 \documentclass[11pt]{article}
 
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{amsthm}
 
+\newtheorem{hypothesis}{Hypothesis}
+
 \title{Sprouts}
 \author{Aayush Regmi : aka ARBS}
-\date{\today}
+\date{Version 0.1.0, 2026-11-29}
 
 \begin{document}
 
@@ -17,12 +21,15 @@
 This document is a working description of the mathematical construction
 being developed in the Sprouts project.
 
-The project studies a representation of graph-like spaces in which local
-structure, boundaries, and transformations of spaces can be described
-mathematically and eventually formalized.
+The project studies a representation of graph-like spaces, motivated by the
+pencil-and-paper game Sprouts, in which local structure, boundaries, and
+transformations of spaces can be described mathematically and eventually
+formalized in Agda.
 
 The construction is currently under development. This document records the
-high-level mathematical ideas and questions being investigated.
+high-level mathematical ideas, a proposed specification of the win condition
+by nimbers, a review of related work, and the questions being investigated.
+Nothing here is proved yet.
 
 \end{abstract}
 
@@ -30,6 +37,13 @@ high-level mathematical ideas and questions being investigated.
 
 The central problem is to develop a mathematical framework for describing
 combinatorial spaces and computations performed within them.
+
+The motivating example is Sprouts, a pencil-and-paper game invented in 1967 by
+John Conway and Michael Paterson~\cite{gardner}. The game starts with a few
+spots. Players take turns drawing a curve that joins two spots, or joins a
+spot to itself, without crossing or touching any existing curve, and then
+placing a new spot on that curve. No spot may end up with more than three
+curves attached. The player who cannot move loses~\cite{lv}.
 
 The idea is to specify a combinatorial mapping as the description of the graph
 connections, while specifying a root boundary that fixes the structure of the
@@ -57,7 +71,108 @@ The construction is therefore concerned not only with representing a graph,
 but with representing the organization of graphs or graph-like objects into
 spaces on which local transformations can be performed.
 
+Section~\ref{sec:related} reviews related work, since much of what this note
+describes touches existing ideas. Section~\ref{sec:local} discusses local
+computation, Section~\ref{sec:spaces} describes spaces, and
+Section~\ref{sec:nimbers} proposes a specification of the win condition by
+nimbers. Sections~\ref{sec:questions} and~\ref{sec:future} list open questions
+and future directions.
+
+\section{Related Work}
+\label{sec:related}
+
+This section is a short, informal tour of the work this note builds on or
+overlaps with. It is not exhaustive.
+
+\paragraph{The game and its analysis.}
+Sprouts reached a wide audience through Gardner's 1967 column~\cite{gardner},
+and a chapter of \emph{Winning Ways}~\cite{wways} treats it as an example of an
+impartial game. A game with $n$ initial spots lasts at most $3n-1$
+moves~\cite{lv} and at least $2n$ moves~\cite{eom}. Hand analysis is
+difficult: the best complete hand-checked proof reported by Lemoine and
+Viennot settles the 7-spot game, due to Focardi and Luccio~\cite{fl,lv}.
+The first computer analysis is due to Applegate, Jacobson and
+Sleator~\cite{ajs}, who solved the game up to 11 spots and noticed a pattern
+now called the Sprouts conjecture: the first player wins exactly when the
+number of spots is 3, 4 or 5 modulo 6. Lemoine and Viennot~\cite{lv} later
+pushed the analysis much further using nimbers, and every computed value
+agrees with the conjecture; to our knowledge the conjecture is still open.
+They also treat the misère version, in which the player who cannot move
+wins~\cite{lvm}. A more recent thesis applies proof-number search to a Sprouts
+solver~\cite{cizek}.
+
+\paragraph{How positions are represented.}
+The solvers~\cite{ajs,lv} do not work with drawings. They encode a position as
+a string. A \emph{boundary} is a connected cluster of drawn curves, written as
+the list of its spots, a \emph{region} is a list of boundaries, and a position
+is a list of regions. A move takes place inside a single region and is a
+string edit, of one of two kinds: joining two different boundaries, or
+joining one boundary to itself, which splits the region in two. Many strings
+describe the same position, so the programs pick a canonical string, and
+parts of a position that cannot influence each other (called \emph{lands}) are
+analyzed separately. The claim that such strings faithfully describe the
+drawings is described as easy to see but hard to prove, and is the subject of
+a roughly 400-page report by Draeger, Hahndel, K\"ostler and
+Rossmanith~\cite{dhkr,lv}.
+
+The overlap with the present note is substantial, and we should be upfront
+about it. Our two ways of connecting vertices (between two different
+subspaces, or within one space) mirror the two kinds of move above, and our
+spaces made of smaller spaces resemble regions, boundaries and lands. The
+difference in emphasis is that those representations are built for fast
+search, with the correctness argued on paper, while we want a typed structure
+that can be stated and checked in a proof assistant and that can be
+serialized and rendered.
+
+\paragraph{Combinatorial maps.}
+Describing a graph drawn on a surface by the cyclic order of edges around each
+vertex goes back to Edmonds~\cite{edmonds} and Tutte~\cite{tutte}, and is
+standard in topological graph theory~\cite{gt,mt}. Such a rotation system, or
+combinatorial map, determines the faces of the drawing, which is why it is a
+natural way to record how the graph looks on paper.
+
+\paragraph{Formalization in proof assistants.}
+Gonthier's Coq proof of the four colour theorem~\cite{gonthier} describes
+planar maps combinatorially (as hypermaps) rather than topologically. In
+Agda, one paper develops planarity of graphs in homotopy type theory from
+rotation systems~\cite{pcg}, which is probably the closest existing work to
+the map machinery we want and worth reading carefully. In Lean, there is work
+on orientation-preserving maps for planar diagrams~\cite{lit}. We have not
+found a formalization of Sprouts itself in a proof assistant, although we have
+not searched exhaustively.
+
+\paragraph{Locality and rewriting.}
+The idea that a transformation of a structure should only touch part of it is
+the core of graph rewriting~\cite{rozenberg} and, for example, of hyperedge
+replacement~\cite{habel}. In program logics, the frame rule of separation
+logic says that an action on part of the memory leaves the rest
+unchanged~\cite{orc,reynolds}. The locality we want for transitions on spaces
+has the same flavor. We have not worked out the precise relationship.
+
+\paragraph{Tree automata and transducers.}
+The question of how information flows between a space and its subspaces
+(Section~\ref{sec:questions}) suggests tree automata and tree
+transducers~\cite{tata,fv}.
+
+\paragraph{Nimbers.}
+The theory of impartial games goes back to Sprague~\cite{sprague} and
+Grundy~\cite{grundy}, and is presented in \emph{Winning Ways}~\cite{wways}.
+In normal play, every position of such a game is equivalent to a single Nim
+heap, and the size of that heap is the \emph{nimber} of the position. A
+position that splits into independent parts has the exclusive-or of the parts'
+nimbers as its nimber. This is exactly what lets the programs
+in~\cite{lv} analyze independent parts of a Sprouts position separately. The
+reduction does not carry over to misère play~\cite{lvm}.
+
+\paragraph{Where this note sits.}
+None of the ingredients above is new. What we are after is a single typed
+description of positions as spaces, indexed by their boundary and interior, in
+which locality and the compatibility of the nimber with joining spaces can
+eventually be stated and checked in Agda. Whether this framing adds anything
+beyond the existing representations is one of the questions below.
+
 \section{Local Computation}
+\label{sec:local}
 
 The eventual objective is to use a space as a reference frame for local
 computation.
@@ -100,7 +215,13 @@ The important question is not merely how to represent such a transition, but
 which transformations should be considered local and how locality should
 propagate through nested spaces.
 
+In Sprouts itself, the picture is quite concrete: every move takes place in a
+single region of the plane~\cite{lv}. In general, this is the same flavor of
+locality as in graph rewriting~\cite{rozenberg} and the frame rule of
+separation logic~\cite{orc,reynolds}.
+
 \section{Spaces}
+\label{sec:spaces}
 
 Each space is indexed by a set or vector of vertices that it contains,
 which we denote by $\mathsf{dom}$. The vertices of $\mathsf{dom}$ are
@@ -129,7 +250,58 @@ space is atomic or composite, the connection instead introduces a path
 $p$ into the internal structure of the space and updates its boundary
 accordingly.
 
+The connections between vertices are described by a combinatorial
+map~\cite{edmonds,tutte,gt,mt}, and the root boundary plays the role of fixing
+the orientation of the drawing. As discussed in Section~\ref{sec:related}, the
+two cases above resemble the two kinds of move on boundaries in the string
+representations of~\cite{ajs,lv}.
+
+\section{Nimbers and compatibility hypothesis}
+\label{sec:nimbers}
+
+We propose to specify the win condition by a map from spaces to natural
+numbers,
+\[
+\mathsf{nim} : \mathsf{Space} \to \mathbb{N},
+\]
+assigning to each space $S$ a \emph{nimber} $\mathsf{nim}(S)$. Under normal
+play, a space is winning for the player to move exactly when its nimber is
+nonzero:
+\[
+\mathsf{Win}(S) \iff \mathsf{nim}(S) \neq 0.
+\]
+
+In the classical theory~\cite{sprague,grundy,wways}, the nimber of a position
+is the least natural number that is not the nimber of a position reachable in
+one move. Our map is meant to be this, once transitions on spaces are pinned
+down.
+
+\begin{hypothesis}[Compatibility with the tensor product]
+\label{hyp:compat}
+For spaces $S_1$ and $S_2$ for which $S_1 \otimes S_2$ is defined,
+\[
+\mathsf{nim}(S_1 \otimes S_2) \;=\; \mathsf{nim}(S_1) \oplus \mathsf{nim}(S_2),
+\]
+where $\oplus$ denotes bitwise exclusive-or. Equivalently, $\mathsf{nim}$ is
+a homomorphism from spaces under $\otimes$ to $(\mathbb{N}, \oplus, 0)$.
+\end{hypothesis}
+
+Since every space is expected to have a full decomposition into smaller
+spaces under $\otimes$, Hypothesis~\ref{hyp:compat} would reduce the nimber of
+any space to the nimbers of the pieces of its decomposition.
+
+This is the same decomposition principle that computer analyses of Sprouts
+exploit when they treat independent lands separately~\cite{lv}.
+
+\paragraph{Status.}
+Both the definition of $\mathsf{nim}$ and Hypothesis~\ref{hyp:compat} are
+proposals. The precise definition of $\mathsf{nim}$, the conditions under
+which $S_1 \otimes S_2$ is defined, and a proof or counterexample of the
+hypothesis are left open. The idea follows the Sprague--Grundy theory of
+impartial games~\cite{sprague,grundy,wways}.
+
 \section{Research Questions}
+\label{sec:questions}
 
 The construction raises several mathematical questions.
 
@@ -141,7 +313,7 @@ be made?
 
 \item How does information propagate between a space and its subspaces, and
 in which directions? Can this be modelled using standard methods from tree
-transducer theory?
+transducer theory~\cite{tata,fv}?
 
 \item How should two spaces be joined? The operation itself is fairly
 obvious, but how do we combine the indices, accumulated vertices, edge
@@ -150,14 +322,109 @@ definitions, and other information while avoiding conflicting identifiers?
 \item Is the resulting calculus well-defined? Does it have any useful or
 desirable properties?
 
+\item For which pairs of spaces is the tensor product defined in a way that
+could be compatible with the nimber (Hypothesis~\ref{hyp:compat})?
+
+\item How does this construction relate to the existing string
+representations of positions~\cite{ajs,lv}? Is it a re-encoding of them, or
+does it capture something they do not?
+
 \end{itemize}
 
 \section{Future Directions}
+\label{sec:future}
 
 The construction is intended to develop incrementally as these questions are
 investigated.
 
 The mathematical definitions, examples, and formal properties will be added
 as the underlying structure becomes clearer.
+
+The plan is to formalize the construction in Agda, using the nimber map as the
+specification of the win condition, and to compare the representation with the
+known outcomes of small games~\cite{ajs,lv}. A longer-term goal is a lower
+bound on the number of moves from a given position.
+
+\begin{thebibliography}{99}
+
+\bibitem{gardner} M. Gardner, Mathematical games: of sprouts and Brussels
+sprouts, games with a topological flavor, \emph{Scientific American} 217
+(July 1967), 112--115.
+
+\bibitem{wways} E. R. Berlekamp, J. H. Conway, R. K. Guy, \emph{Winning Ways
+for Your Mathematical Plays}, vol.~1, 2nd ed., A K Peters, 2001.
+
+\bibitem{ajs} D. Applegate, G. Jacobson, D. Sleator, \emph{Computer Analysis
+of Sprouts}, Tech.\ Report CMU-CS-91-144, Carnegie Mellon University, 1991.
+
+\bibitem{lv} J. Lemoine, S. Viennot, Computer analysis of Sprouts with
+nimbers, in \emph{Games of No Chance 4}, MSRI Publ.~63, Cambridge Univ.\
+Press, 2015, 161--181 (arXiv:1008.2320).
+
+\bibitem{lvm} J. Lemoine, S. Viennot, Analysis of mis\`ere Sprouts game with
+reduced canonical trees, arXiv:0908.4407, 2009.
+
+\bibitem{fl} R. Focardi, F. L. Luccio, A modular approach to Sprouts,
+\emph{Discrete Applied Mathematics} 144 (2004), no.~3, 303--319.
+
+\bibitem{dhkr} J. Draeger, S. Hahndel, G. K\"ostler, P. Rossmanith,
+\emph{Sprouts -- Formalisierung eines topologischen Spiels}, Tech.\ Report
+TUM-I9015, Technische Universit\"at M\"unchen, March 1990.
+
+\bibitem{cizek} T. \v{C}\'{\i}\v{z}ek, \emph{Proof-number search based solver
+for the Sprouts game}, Charles University, <year>.
+
+\bibitem{eom} Encyclopedia of Mathematics, ``Sprouts'',
+\texttt{https://encyclopediaofmath.org/wiki/Sprouts}.
+
+\bibitem{edmonds} J. Edmonds, A combinatorial representation for polyhedral
+surfaces, \emph{Notices Amer.\ Math.\ Soc.} 7 (1960), 646.
+
+\bibitem{tutte} W. T. Tutte, A census of planar maps, \emph{Canad.\ J.\
+Math.} 15 (1963), 249--271.
+
+\bibitem{gt} J. L. Gross, T. W. Tucker, \emph{Topological Graph Theory},
+Wiley, 1987.
+
+\bibitem{mt} B. Mohar, C. Thomassen, \emph{Graphs on Surfaces}, Johns Hopkins
+University Press, 2001.
+
+\bibitem{gonthier} G. Gonthier, Formal proof -- the four-color theorem,
+\emph{Notices Amer.\ Math.\ Soc.} 55 (2008), no.~11, 1382--1393.
+
+\bibitem{pcg} J. Prieto-Cubides, <other authors>, On planarity of graphs in
+homotopy type theory, \emph{Mathematical Structures in Computer Science}
+(2024), arXiv:2112.06633.
+
+\bibitem{lit} A. Litterick, A. Vernitski, B. Woods, Capturing properties of
+planar diagrams in Lean proof assistant software, arXiv:2511.13304, 2025.
+
+\bibitem{rozenberg} G. Rozenberg (ed.), \emph{Handbook of Graph Grammars and
+Computing by Graph Transformation}, vol.~1, World Scientific, 1997.
+
+\bibitem{habel} A. Habel, \emph{Hyperedge Replacement: Grammars and
+Languages}, Lecture Notes in Computer Science 643, Springer, 1992.
+
+\bibitem{orc} P. W. O'Hearn, J. C. Reynolds, H. Yang, Local reasoning about
+programs that alter data structures, in \emph{CSL 2001}, LNCS 2142, Springer,
+2001, 1--19.
+
+\bibitem{reynolds} J. C. Reynolds, Separation logic: a logic for shared
+mutable data structures, in \emph{LICS 2002}, IEEE, 2002, 55--74.
+
+\bibitem{tata} H. Comon, M. Dauchet, R. Gilleron, C. L\"oding, F. Jacquemard,
+D. Lugiez, S. Tison, M. Tommasi, \emph{Tree Automata Techniques and
+Applications}, 2007, \texttt{http://tata.gforge.inria.fr/}.
+
+\bibitem{fv} Z. F\"ul\"op, H. Vogler, \emph{Syntax-Directed Semantics: Formal
+Models Based on Tree Transducers}, Springer, 1998.
+
+\bibitem{sprague} R. P. Sprague, \"Uber mathematische Kampfspiele,
+\emph{T\^ohoku Math.\ J.} 41 (1935), 438--444.
+
+\bibitem{grundy} P. M. Grundy, Mathematics and games, \emph{Eureka} 2
+(1939), 6--8.
+
+\end{thebibliography}
 
 \end{document}
