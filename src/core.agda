@@ -76,29 +76,3 @@ data spaceMap {n len} {dom : Vec Vertex n} {ix rot : Vec dart len}
       spaceMap dom indexMap rs
       --}
 
-v1   : Vertex
-v1   = mkVertex (free 1)
-
-v2 : Vertex
-v2 = mkVertex (free 2)
-
-v3   : Vertex
-v3 = mkVertex (free 3)
-
-v4   : Vertex
-v4 = mkVertex (free 4)
-
-e12 : Edge v1 v2
-e12 = mkEdge v1 v2
-
-e23 : Edge v2 v3
-e23 = mkEdge v2 v3
-
-e34 : Edge v3 v4
-e34 = mkEdge v3 v4
-
-e41 : Edge v4 v1
-e41 = mkEdge v4 v1
-
-c : path v1 v4 3 ((mkDart e34) ∷ (mkDart e23) ∷ (mkDart e12) ∷ [])
-c = cons e34 (cons e23 (cons e12 (nil v1)))
