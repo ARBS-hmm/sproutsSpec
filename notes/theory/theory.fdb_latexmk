@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1795900025.87624 "theory.tex" "theory.pdf" "theory" 1795900026.00194 0
+["pdflatex"] 1795903895.80411 "theory.tex" "theory.pdf" "theory" 1795903895.92494 0
   "/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/map/fontname/texfonts.map" 1 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/nix/store/bqdzwc8fckk7q4bqk7j0xa4dnh3c23yj-texlive-2025-r78234-final-env-texmfdist/fonts/tfm/jknappen/ec/tcrm1095.tfm" 1 1536 02c06700a42be0f5a28664c7273f82e7 ""
@@ -53,8 +53,8 @@
   "/nix/store/fjpn9jz6a0z385a7ss94470gdsimm15s-texlive-2025-r78234-final-env/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1 366569 b52119a12d4fb74757b8b22ad6c6166c ""
   "/nix/store/fjpn9jz6a0z385a7ss94470gdsimm15s-texlive-2025-r78234-final-env/share/texmf-var/web2c/pdftex/pdflatex.fmt" 1 3438315 fd083a5658edbfe41fc9a61b675418ae ""
   "/nix/store/fjpn9jz6a0z385a7ss94470gdsimm15s-texlive-2025-r78234-final-env/share/texmf-var/web2c/texmf.cnf" 1 44263 51c54843a2f3dcf4a35e7b2d41e7b517 ""
-  "theory.aux" 1795900025.97765 542 42e07c06a289a3257248ad62d5f26ad4 "pdflatex"
-  "theory.tex" 1795900023.85665 4053 5e966ed2d9b3b94c3866a7f61f5beb88 ""
+  "theory.aux" 1795903895.90271 542 f6afe14ccd2d969a0621d74a9ac68fef "pdflatex"
+  "theory.tex" 1795903892.88971 5000 65d8b64c213590fb180734f1d71fc953 ""
   (generated)
   "theory.aux"
   "theory.log"
