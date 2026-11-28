@@ -85,7 +85,7 @@ A possible formulation is
 
 \[
 \mathsf{Transition} :
-\mathsf{Space} \to \mathsf{Space} \to \mathrm{Set},
+\mathsf{Space} \to \mathsf{Space} \to \mathsf{Set},
 \]
 
 where an inhabitant
@@ -101,6 +101,33 @@ which transformations should be considered local and how locality should
 propagate through nested spaces.
 
 \section{Spaces}
+
+Each space is indexed by a set or vector of vertices that it contains,
+which we denote by $\mathsf{dom}$. The vertices of $\mathsf{dom}$ are
+partitioned into two sets: the boundary vertices $\delta$ and the internal
+vertices $\epsilon$.
+
+Up to isomorphism, the domain is therefore given by
+
+\[
+\mathsf{dom} \cong \delta \mathbin{+\!\!+} \epsilon.
+\]
+
+Suppose $S_1$ and $S_2$ are subspaces of $S_3$. With respect to $S_3$, it is
+possible to connect two points belonging to the boundaries of $S_1$ and
+$S_2$. When the two spaces are disconnected, their domains and internal
+vertices are combined naturally. We can then regard the transformation as
+
+\[
+S_3([S_1,S_2])
+\longrightarrow
+S_3([S_1 \mathbin{\otimes} S_2]).
+\]
+
+If the two points belong to the boundary of the same space, whether that
+space is atomic or composite, the connection instead introduces a path
+$p$ into the internal structure of the space and updates its boundary
+accordingly.
 
 \section{Research Questions}
 
