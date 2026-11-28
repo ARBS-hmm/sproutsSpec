@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+\title{Sprouts}
+\author{ARBS : aka Aayush Regmi}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+This document is a working description of the mathematical construction
+being developed in the Sprouts project.
+
+The project studies a representation of graph-like spaces in which local
+structure, boundaries, and transformations of spaces can be described
+mathematically and eventually formalized.
+
+The construction is currently under development. This document records the
+high-level mathematical ideas and questions being investigated.
+
+\end{abstract}
+
+\section{Introduction}
+
+The central problem is to develop a mathematical framework for describing
+combinatorial spaces and computations performed within them.
+
+The idea is to specify a combinatorial mapping as the description of the graph
+connections, while specifying a root boundary that fixes the structure of the
+space, as it would be understood when drawing the graph.
+
+Internal nodes are then specified relative to that boundary, together with
+the structure that follows from it.
+
+Ambiguities in drawing orientation and in the choice between multiple
+possible connections are proposed to be handled through properties of the
+boundary and the selection of a suitable subset path between newly connected
+vertices.
+
+The aim is therefore to obtain a data structure that captures the shape and
+geometric structure of the graph as it is drawn on paper.
+
+An additional goal is for this data structure to be serializable and
+renderable by another graphical program.
+
+A central motivation is the study of local computation. A computation should
+take place relative to a particular space and should be constrained by the
+structure available within that space.
+
+The construction is therefore concerned not only with representing a graph,
+but with representing the organization of graphs or graph-like objects into
+spaces on which local transformations can be performed.
+
+\section{Local Computation}
+
+The eventual objective is to use a space as a reference frame for local
+computation.
+
+A computation performed with respect to a space should only be able to access
+the information contained in that space and its permitted subspaces.
+
+Informally, if
+
+\[
+S_1 \subseteq S_0,
+\]
+
+then a computation performed inside $S_1$ should be local to $S_1$ rather
+than being able to arbitrarily access another space $S_2$ merely because
+
+\[
+S_2 \subseteq S_0.
+\]
+
+This suggests that the notion of computation should itself be indexed by the
+space in which it occurs.
+
+A possible formulation is
+
+\[
+\mathsf{Transition} :
+\mathsf{Space} \to \mathsf{Space} \to \mathrm{Set},
+\]
+
+where an inhabitant
+
+\[
+t : \mathsf{Transition}(S,S')
+\]
+
+represents a valid transformation from one space to another.
+
+The important question is not merely how to represent such a transition, but
+which transformations should be considered local and how locality should
+propagate through nested spaces.
+
+\section{Spaces}
+
+\section{Research Questions}
+
+The construction raises several mathematical questions.
+
+\begin{itemize}
+
+\item What is the appropriate mathematical notion of a space? What
+information needs to be specified to determine when an edge can and cannot
+be made?
+
+\item How does information propagate between a space and its subspaces, and
+in which directions? Can this be modelled using standard methods from tree
+transducer theory?
+
+\item How should two spaces be joined? The operation itself is fairly
+obvious, but how do we combine the indices, accumulated vertices, edge
+definitions, and other information while avoiding conflicting identifiers?
+
+\item Is the resulting calculus well-defined? Does it have any useful or
+desirable properties?
+
+\end{itemize}
+
+\section{Future Directions}
+
+The construction is intended to develop incrementally as these questions are
+investigated.
+
+The mathematical definitions, examples, and formal properties will be added
+as the underlying structure becomes clearer.
+
+\end{document}

@@ -1,6 +1,11 @@
 module cycle where
 
-open import core
+open import core using (
+    free;
+    Vertex;mkVertex;
+    Edge;mkEdge;
+    path;nil;cons
+  )
 open import Data.Nat using (ℕ; zero; suc)
 open import Data.Bool using (Bool;true;false)
 open import Data.List using (List; []; _∷_)
