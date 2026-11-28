@@ -1,5 +1,3 @@
-# <Project title>
-
 A research notebook on sprouts and combinatorial graphs , with an Agda formalization.
 
 - `notes/theory/` — theory notes (PDF included)
