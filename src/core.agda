@@ -76,3 +76,4 @@ data spaceMap {n len} {dom : Vec Vertex n} {ix rot : Vec dart len}
       spaceMap dom indexMap rs
       --}
 
+-- ########### Note : Nimbers and Nim heaps

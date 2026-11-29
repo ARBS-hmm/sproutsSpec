@@ -1,13 +1,27 @@
+"""
 graph = {
     0: [1],
-    1: [0, 2,7],
+    #0 : [1,7],
+    1: [0, 2,9],
     2: [1, 3, 6],
     3: [2, 4, 6],
     4: [3, 5],
     5: [4, 6],
     6: [2, 3, 5,7],
-    7 : [1,6,8],
-    8 : [7]
+    7 : [6,8,9],
+    #7 : [0,9,6,8],
+    8 : [7],
+    9 : [1,7]
+}
+#######3 note, give in rotation order
+"""
+graph = {
+    1 : [4,6],
+    2 : [4],
+    3 :[5],
+    4: [1,5,2],
+    5: [6,3,4],
+    6 : [1,5]
 }
 
 darts = [(u, v) for u in graph for v in graph[u]]
@@ -60,4 +74,4 @@ for d in darts:
 
 print("\nface vertex cycles")
 for i, vf in enumerate(vertex_faces):
-    print(f"  face {i}: " + " -> ".join(map(str, vf)) + f" -> {vf[0]}")
+    print(f"  face {i}: {vf}")
