@@ -30,11 +30,6 @@ data dualEdge : ∀ {x y} -> Edge x y -> Set where
 
 data dart : Set where
   mkDart  : ∀ {u v} -> Edge u v -> dart
-
-data path : (head curr : Vertex) -> (len : ℕ) -> List dart -> Set where
-  nil  : (x : Vertex) -> path x x 0 []
-  cons : ∀ {x y z n es} (e : Edge y z) -> path x y n es -> path x z (suc n) (mkDart e ∷ es)
-
 -- darts in normal form: an atom, or the inverse of an atom
 data normal : dart → Set where
   atomD : ∀ {x y} → normal (mkDart (mkEdge x y))
