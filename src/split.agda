@@ -31,8 +31,8 @@ pathAppend : ∀ {x y z m n xs ys}
 pathAppend p1 (nil _)     = p1
 pathAppend p1 (cons e p2) = cons e (pathAppend p1 p2)
 
-rotate : ∀ {n x xs ys rho}-> (base : Vertex) ->  
-  (p : path x x (suc n) xs) -> {c : chain p rho} ->
+rotate : ∀ {n x xs ys rho first}-> (base : Vertex) ->  
+  (p : path x x (suc n) (first ∷ xs)) -> {c : chain p rho} ->
   cycle p c ->
-  path base base (suc n) ys
+  path base base (suc n) (xs Data.List.++ (first ∷ []))
 rotate = ?
