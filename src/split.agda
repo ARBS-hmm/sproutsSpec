@@ -7,6 +7,7 @@ open import Data.Fin using (Fin; zero; suc)
 open import Data.Vec using (Vec; []; _∷_; _++_)
 open import Data.List.Properties
 open import Data.Nat.Properties using (+-identityʳ; +-identityˡ)
+open import Data.Fin using (Fin; zero; suc; inject₁)
 
 data path : (head curr : Vertex) -> (len : ℕ) -> List dart -> Set where
 
@@ -44,17 +45,14 @@ pathPrepend : ∀ {w x y k es}
 pathPrepend e (nil _)     = cons e (nil _)
 pathPrepend e (cons e' p) = cons e' (pathPrepend e p)
 
-rotatePath : ∀ {x n xs} → path x x (suc n) xs
-           → Σ Vertex (λ y → Σ (List dart) (λ ys → path y y (suc n) ys))
-rotatePath (cons e p) = _ , _ , pathPrepend e p
-
-data cyclicTransform {len : ℕ} : ∀ {x y xs ys} → (offset : ℕ)
-  → path x x (suc len) xs → path y y (suc len) ys → Set where
-  self   : ∀ {x xs} {p : path x x (suc len) xs}
-         → cyclicTransform 0 p p
-  rebase : ∀ {x y y' xs es m} {p : path x x (suc len) xs}
+data cyclicTransform : ∀ {x y xs ys len} → (offset : Fin len)
+  → path x x len xs → path y y len ys → Set where
+  self   : ∀ {x xs k} {p : path x x (suc k) xs}
+         → cyclicTransform zero p p
+  rebase : ∀ {len : ℕ} {x y y' xs es} {m : Fin len}
+             {p : path x x (suc len) xs}
              {e : Edge y' y} {p' : path y y' len es}
-         → cyclicTransform m p (cons e p')
+         → cyclicTransform (inject₁ m) p (cons e p')
          → cyclicTransform (suc m) p (pathPrepend e p')
 
 -- vertices
@@ -85,21 +83,20 @@ triangleCycle : cycle triangle triangleChain
 triangleCycle = loops triangleChain
 
 -- offset 0: triangle itself
-step0 : cyclicTransform 0 triangle triangle
+step0 : cyclicTransform zero triangle triangle
 step0 = self
 
-step1 : cyclicTransform 1 triangle (cons eBC (cons eAB (cons eCA (nil C))))
-step1 = rebase {e = eCA} {p' = cons eBC (cons eAB (nil A))} self
+step1 : cyclicTransform (suc zero) triangle (cons eBC (cons eAB (cons eCA (nil C))))
+step1 = rebase self
 
 -- q = cons eBC (cons eAB (cons eCA (nil C))), rooted at C
 -- e = eBC : Edge B C, p' = cons eAB (cons eCA (nil C)) : path C B 2
-step2 : cyclicTransform 2 triangle (cons eAB (cons eCA (cons eBC (nil B))))
-step2 = rebase {e = eBC} {p' = cons eAB (cons eCA (nil C))} step1
+step2 : cyclicTransform (suc (suc zero)) triangle (cons eAB (cons eCA (cons eBC (nil B))))
+step2 = rebase (rebase self)
 
--- q = cons eAB (cons eCA (cons eBC (nil B))), rooted at B
--- e = eAB : Edge A B, p' = cons eCA (cons eBC (nil B)) : path B A 2
-step3 : cyclicTransform 3 triangle triangle
-step3 = rebase {e = eAB} {p' = cons eCA (cons eBC (nil B))} step2
+-- impossible **********
+--step3 : cyclicTransform (suc (suc (suc zero))) triangle triangle
+--step3 = rebase {e = eAB} {p' = cons eCA (cons eBC (nil B))} step2
 
 {--
 data cyclicTransform {len : ℕ} : ∀ {x y xs ys} -> (offset : Fin (suc len)) ->
