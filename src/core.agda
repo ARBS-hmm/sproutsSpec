@@ -31,6 +31,7 @@ data dualEdge : ∀ {x y} -> Edge x y -> Set where
 data dart : Set where
   mkDart  : ∀ {u v} -> Edge u v -> dart
 -- darts in normal form: an atom, or the inverse of an atom
+
 data normal : dart → Set where
   atomD : ∀ {x y} → normal (mkDart (mkEdge x y))
   dualD : ∀ {x y} → normal (mkDart (inv (mkEdge x y)))
@@ -73,11 +74,17 @@ _dartEq_ (mkDart {u₁} {v₁} e₁) (mkDart {u₂} {v₂} e₂)
 ...   | no  p    = no (λ { refl → p refl })
 
 data Rot : Vertex -> Set where
--- #NOTE : later : normalize each edge converting it to dart
   r0 : ∀ {v} -> Rot v
-  r1 : ∀ {x y} -> Edge x y -> Rot x
-  r2 : ∀ {x y z} -> Edge x y -> Edge x z -> Rot x
-  r3 : ∀ {x y z w} ->  Edge x y -> Edge x z -> Edge x w -> Rot x
+  r1 : ∀ {x y} -> (e : Edge x y) -> 
+    {p : normal (mkDart e)} ->
+      Rot x
+  r2 : ∀ {x y z} -> (e1 : Edge x y) -> (e2 : Edge x z) -> 
+    {p1 : normal (mkDart e1)} -> {p2 : normal (mkDart e2)} ->
+      Rot x
+  r3 : ∀ {x y z w} ->  
+    (e1 : Edge x y) -> (e2 : Edge x z) -> (e3 : Edge x w) -> 
+    {p1 : normal (mkDart e1)} -> {p2 : normal (mkDart e2)} -> {p3 : normal (mkDart e3)} ->
+      Rot x
 
 data rotMap : ℕ -> Set where
   nil : rotMap 0

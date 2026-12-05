@@ -1,6 +1,8 @@
 module split where
 
 open import core
+open import Data.List.Membership.Propositional
+open import Data.List.Relation.Unary.Any using (here; there)
 open import Data.Bool using (Bool; true; false)
 open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Data.Bool using (Bool;true;false)
@@ -18,15 +20,15 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
 open import Data.Product using (_×_; _,_; proj₁; proj₂)
 
 
-data path : (head curr : Vertex) -> (len : ℕ) -> List dart -> Set where
+data path : (head curr : Vertex) -> (len : ℕ) -> Vec dart len -> Set where
   nil  : (x : Vertex) -> path x x 0 []
-  cons : ∀ {x y z n} {es : List dart} -> 
+  cons : ∀ {x y z n} {es : Vec dart n} -> 
     (e : Edge x y) -> path y z n es -> 
     path x z (suc n) (mkDart e ∷ es)
 
 data chain : ∀ {x y n rho} -> path x y n rho -> Vec Vertex (suc n) -> Set where
   self : ∀ {x} -> chain (nil x) (x ∷ [])
-  suc : ∀ {x y z u n rs xs} {e : Edge x y} {rho : path y z n rs} ->
+  suc : ∀ {x y z n rs xs} {e : Edge x y} {rho : path y z n rs} ->
     chain rho xs ->
     chain (cons e rho) (x ∷ xs)
 
@@ -39,25 +41,27 @@ data cycle : ∀ {n vs xs} {x : Vertex} -> (p : path x x (suc n) xs) ->
 pathAppend : ∀ {x y z m n xs ys}
            → path x y m xs
            → path y z n ys
-           → path x z (m + n) (xs Data.List.++ ys)
+           → path x z (m + n) (xs Data.Vec.++ ys)
 
 pathAppend (nil x) p2 = p2
 pathAppend (cons e p1) p2 = cons e (pathAppend p1 p2)
 
+snocV : ∀ {a n} {A : Set a} → Vec A n → A → Vec A (suc n)
+snocV []       a = a ∷ []
+snocV (x ∷ xs) a = x ∷ snocV xs a
+
 pathSnoc : ∀ {x y z k es}
          → path x y k es → (e : Edge y z)
-         → path x z (suc k) (es Data.List.++ (mkDart e ∷ []))
+         → path x z (suc k) (snocV es (mkDart e))
 pathSnoc (nil x)       e = cons e (nil _)
 pathSnoc (cons e' p)   e = cons e' (pathSnoc p e)
 
-data cyclicTransform : ∀ {x y xs ys len} → Fin (len)
+data cyclicTransform : ∀ {len} {x y xs ys} → Fin (len)
   → path x x len xs
   → path y y len ys
   → Set where
-
-  self : ∀ {x xs k} {p : path x x (suc k) xs}
+  self : ∀ {k x xs} {p : path x x (suc k) xs}
        → cyclicTransform zero p p
-
   rebase : ∀ {k : ℕ} {x y y' xs es m}
          → {p : path x x (suc k) xs}
          → {e : Edge y' y}
@@ -77,6 +81,10 @@ data exhaust (s : Vertex) {n : ℕ}: ∀ {k} ->
   drop : ∀ {i x xs pos} → x ≢ s →
          exhaust s xs pos →
          exhaust s ((i , x) ∷ xs) pos
+
+data Selected (s : Vertex) {n k} {input : Vec (Fin n × Vertex) k} {pos : List (Fin n)}
+             (ex : exhaust s input pos) : Fin n → Set where
+  selected : (i : Fin n) → i ∈ pos → Selected s ex i
 
 A B C : Vertex
 A = mkVertex (free 0)
