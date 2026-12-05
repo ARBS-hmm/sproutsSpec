@@ -106,6 +106,9 @@ record chainBundle where
 --}
 --
 
+--cyclic : ∀ {n} (r : rotMap n) (d : dart)
+ --      → Σ ℕ (λ order → Σ (Vec dart order) (λ elem →
+ --          path (src d) (src d) order elem))
 record chainBundle
     {len : ℕ} {x : Vertex} {xs : Vec dart len}
     {p : path x x len xs} {vs : Vec Vertex (suc len)}
@@ -121,7 +124,7 @@ record chainBundle
     {q}       : path s s len ys
     {ws}      : Vec Vertex (len)
     sbase     : chain q (s ∷ ws)
-    transform : cyclicTransform i del sbase
+    transform : cyclicTransform i del sbase -- fix first
 
 {--
 data boundaryMap : 
@@ -197,6 +200,7 @@ cyclicRecurse : ∀ {n k} {vs : Vec dart k}
   → (acc : path (src base) (src curr) k vs)
   → Σ ℕ (λ order → Σ (Vec dart order) (λ elem →
       path (src base) (src base) order elem))
+
 cyclicRecurse {k = k} {vs = vs} skip r base curr acc = 
   cyclicRecurse recurse r base (phi r curr)
     (transport (sym (phi-src r curr)) (snocDart curr acc))
@@ -215,6 +219,7 @@ cyclic r d =
     (nil (src d))
 
 {--
+-- commented temporarily 
 enumChains : ∀ {len x xs} {p : path x x len xs} {vs : Vec Vertex (suc len)}
            → (del : chain p vs)
            → (s : Vertex)
@@ -225,29 +230,9 @@ enumChains del s [] ex = []
 enumChains del s (sindex ∷ pos) ex = {! !}
 
 --}
-{--
-a : (s : Vertex) -> 
-  sbase : chain p (s :: rest) 
-  ex : s (enrich del) pos
-  Selected s ex i -- constraints it so that s always occurs at ith offset of del
-  cyclicTransform i del sbase
---}
 
+-- future constructions
+-- record chainBundle -> record segmentBundle 
+-- observations on segments and complement computation
+-- segmentBundle -> arcPairBundle : record
 
---test-darts : proj₁ (proj₂ (cyclic triRot dAB)) ≡ dAB ∷ dBC ∷ dCA ∷ []
---test-darts = refl
-
-{--
-data cyclicTransform {len : ℕ} : ∀ {x y xs ys} -> (offset : Fin (suc len)) ->
-  path x x (suc len) xs -> path y y (suc len) ys -> Set where
-  self : ∀ {p} -> cyclicTransform zero p p
-  rebase : ∀ {y z k rest} {e : Edge y z} {p : path z y len rest} -> 
-    cyclicTransform zero (cons e p) (pathAppend p (cons e (nil y)))
---}
-{--
-rotate : ∀ {n x xs ys rho first}-> (base : Vertex) ->  
-  (p : path x x (suc n) (first ∷ xs)) -> {c : chain p rho} ->
-  cycle p c ->
-  path base base (suc n) (xs Data.List.++ (first ∷ []))
-rotate = ?
---}
