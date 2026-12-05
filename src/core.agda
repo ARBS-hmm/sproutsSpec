@@ -36,7 +36,16 @@ data normal : dart → Set where
   atomD : ∀ {x y} → normal (mkDart (mkEdge x y))
   dualD : ∀ {x y} → normal (mkDart (inv (mkEdge x y)))
 
-postulate _edgeEq_ : ∀ {u v} (a b : Edge u v) → Dec (a ≡ b)
+normEq : ∀ {d} → Dec (normal d ≡ normal d)
+normEq = yes refl
+
+_edgeEq_ : ∀ {u v} (a b : Edge u v) → Dec (a ≡ b)
+_edgeEq_ (mkEdge _ _) (mkEdge _ _) = yes refl
+_edgeEq_ (mkEdge _ _) (inv _)      = no (λ ())
+_edgeEq_ (inv _)      (mkEdge _ _) = no (λ ())
+_edgeEq_ (inv a)      (inv b) with a edgeEq b
+... | yes refl = yes refl
+... | no  p    = no (λ { refl → p refl })
 
 _vertexEq_ : (a b : Vertex) → Dec (a ≡ b)
 _vertexEq_ (mkVertex (free x))   (mkVertex (free y))   with x ≟ y
@@ -74,6 +83,7 @@ _dartEq_ (mkDart {u₁} {v₁} e₁) (mkDart {u₂} {v₂} e₂)
 ...   | no  p    = no (λ { refl → p refl })
 
 data Rot : Vertex -> Set where
+-- #NOTE : later : normalize each edge converting it to dart
   r0 : ∀ {v} -> Rot v
   r1 : ∀ {x y} -> (e : Edge x y) -> 
     {p : normal (mkDart e)} ->
@@ -109,13 +119,21 @@ sigma (cons center (r3 e₁ e₂ e₃) rs) d
 ... | no  _ | no  _ | yes _ = mkDart e₁
 ... | no  _ | no  _ | no  _ = sigma rs d
 
-α : dart → dart
-α (mkDart (mkEdge u v)) = mkDart (inv (mkEdge u v))
-α (mkDart (inv e))      = mkDart e
 
-α-invol : ∀ d → normal d → α (α d) ≡ d
-α-invol _ atomD = refl
-α-invol _ dualD = refl
+{--
+data boundaryMap : 
+  r rotMap 
+
+  end : boundaryMap r alpha [cyclebuffer : empty] [covered darts : all] 
+  cons : boundaryMap r alpha buffer pending
+    pop from pending, compute cycle c from the popped one
+
+computeCycle : phi function -> head -> curr -> buffer -> 
+computeCycle phi s c buff = if phi c == s return buff
+  else computeCycle phi s (phi c) (cons c buff)
+
+--}
+
 
 {--
 -- old attempt ig #########################333

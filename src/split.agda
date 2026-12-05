@@ -1,25 +1,20 @@
 module split where
 
 open import core
+open import Data.Bool using (Bool; true; false)
+open import Relation.Nullary using (Dec; yes; no)
+open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
+open import Data.Nat.Properties using (+-identityʳ; +-identityˡ)
+open import Data.List using (List; []; _∷_; _++_; length)
+open import Data.List.Properties
 open import Data.List.Membership.Propositional
 open import Data.List.Relation.Unary.Any using (here; there)
-open import Data.Bool using (Bool; true; false)
-open import Relation.Nullary.Decidable using (⌊_⌋)
-open import Data.Bool using (Bool;true;false)
-open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
-open import Data.List using (List; []; _∷_; _++_)
-open import Data.Fin using (Fin; zero; suc)
-open import Data.Vec using (Vec; []; _∷_; _++_;map)
-open import Data.List.Properties
-open import Data.Nat.Properties using (+-identityʳ; +-identityˡ)
 open import Data.Fin using (Fin; zero; suc; inject₁)
-open import Data.Product using (Σ; _,_; proj₁; proj₂)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl)
+open import Data.Vec using (Vec; []; _∷_; _++_; map; init)
+open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym;subst;cong)
+open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Relation.Nullary.Negation using (¬_)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
-open import Data.Product using (_×_; _,_; proj₁; proj₂)
-open import Data.Vec using (Vec; []; _∷_; init)
-
 
 data path : (head curr : Vertex) -> (len : ℕ) -> Vec dart len -> Set where
   nil  : (x : Vertex) -> path x x 0 []
@@ -63,7 +58,7 @@ data cyclicTransform : ∀ {len} {x y xs ys del1 del2} → Fin len
   → {p2 : path y y len ys} → chain p2 del2
   → Set where
 
-  self : ∀ {k x xs del} {p : path x x (suc k) xs} {c : chain p del}
+  self : ∀ {k} {x xs del} {p : path x x (suc k) xs} {c : chain p del}
        → cyclicTransform zero c c
 
   rebase : ∀ {k x y y' xs es m del1 del2 del3}
@@ -79,13 +74,13 @@ data cyclicTransform : ∀ {len} {x y xs ys del1 del2} → Fin len
 _≢_ : ∀ {a} {A : Set a} → A → A → Set a
 x ≢ y = ¬ (x ≡ y)
 
-data exhaust (s : Vertex) {n : ℕ}: ∀ {k} ->
-    (input : Vec (Fin n × Vertex) k) → List (Fin n) → Set where
-  nil   : exhaust s [] []
-  keep : ∀ {i x xs pos} → x ≡ s →
+data exhaust (s : Vertex) {n : ℕ} :
+    ∀ {k} (input : Vec (Fin n × Vertex) k) (pos : List (Fin n)) → Set where
+  nil  : exhaust s [] []
+  keep : ∀ {k} {i x} {xs : Vec (Fin n × Vertex) k} {pos} → x ≡ s →
          exhaust s xs pos →
          exhaust s ((i , x) ∷ xs) (i ∷ pos)
-  drop : ∀ {i x xs pos} → x ≢ s →
+  drop : ∀ {k} {i x} {xs : Vec (Fin n × Vertex) k} {pos} → x ≢ s →
          exhaust s xs pos →
          exhaust s ((i , x) ∷ xs) pos
 
@@ -127,6 +122,89 @@ record chainBundle
     {ws}      : Vec Vertex (len)
     sbase     : chain q (s ∷ ws)
     transform : cyclicTransform i del sbase
+
+{--
+data boundaryMap : 
+  r rotMap 
+
+  end : boundaryMap r alpha [cyclebuffer : empty] [covered darts : all] 
+  cons : boundaryMap r alpha buffer pending
+    pop from pending, compute cycle c from the popped one
+
+computeCycle : phi function -> head -> curr -> buffer -> 
+computeCycle phi s c buff = if phi c == s return buff
+  else computeCycle phi s (phi c) (cons c buff)
+
+--}
+
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans)
+open import Data.Product using (Σ; _,_; proj₁; proj₂)
+
+src : dart → Vertex
+src (mkDart {u} {v} e) = u
+
+tgt : dart → Vertex
+tgt (mkDart {u} {v} e) = v
+
+alpha : dart → dart
+alpha (mkDart (mkEdge u v)) = mkDart (inv (mkEdge u v))
+alpha (mkDart (inv e))      = mkDart e
+
+phi : ∀ {n} → rotMap n → dart → dart
+phi r d = sigma r (alpha d)
+
+alpha-src : ∀ d → src (alpha d) ≡ tgt d
+alpha-src (mkDart (mkEdge u v)) = refl
+alpha-src (mkDart (inv e))      = refl
+
+sigma-src : ∀ {n} (r : rotMap n) d → src (sigma r d) ≡ src d
+sigma-src nil d = refl
+sigma-src (cons c r0 rs) d = sigma-src rs d
+sigma-src (cons c (r1 e₁) rs) d with mkDart e₁ dartEq d
+... | yes refl = refl
+... | no  _    = sigma-src rs d
+sigma-src (cons c (r2 e₁ e₂) rs) d
+  with mkDart e₁ dartEq d | mkDart e₂ dartEq d
+... | yes refl | _        = refl
+... | no  _    | yes refl = refl
+... | no  _    | no  _    = sigma-src rs d
+sigma-src (cons c (r3 e₁ e₂ e₃) rs) d
+  with mkDart e₁ dartEq d | mkDart e₂ dartEq d | mkDart e₃ dartEq d
+... | yes refl | _        | _        = refl
+... | no  _    | yes refl | _        = refl
+... | no  _    | no  _    | yes refl = refl
+... | no  _    | no  _    | no  _    = sigma-src rs d
+
+phi-src : ∀ {n} (r : rotMap n) d → src (phi r d) ≡ tgt d
+phi-src r d = trans (sigma-src r (alpha d)) (alpha-src d)
+
+snocDart : ∀ {x k} {vs : Vec dart k} (d : dart)
+         → path x (src d) k vs
+         → path x (tgt d) (suc k) (snocV vs d)
+snocDart (mkDart e) acc = pathSnoc acc e
+
+transport : ∀ {x y z k} {vs : Vec dart k} → y ≡ z → path x y k vs → path x z k vs
+transport refl p = p
+
+{-# TERMINATING #-}
+cyclicRecurse : ∀ {n k} {vs : Vec dart k}
+  → (r : rotMap n) → (base curr : dart)
+  → (acc : path (src base) (src curr) k vs)
+  → Σ ℕ (λ order → Σ (Vec dart order) (λ elem →
+      path (src base) (src base) order elem))
+cyclicRecurse {k = k} {vs = vs} r base curr acc
+  with base dartEq curr
+... | yes refl = k , vs , acc
+... | no  _    =
+  cyclicRecurse r base (phi r curr)
+    (transport (sym (phi-src r curr)) (snocDart curr acc))
+
+cyclic : ∀ {n} (r : rotMap n) (d : dart)
+       → Σ ℕ (λ order → Σ (Vec dart order) (λ elem →
+           path (src d) (src d) order elem))
+cyclic r d =
+  cyclicRecurse r d (phi r d)
+    (transport (sym (phi-src r d)) (snocDart d (nil (src d))))
 
 enumChains : ∀ {len x xs} {p : path x x len xs} {vs : Vec Vertex (suc len)}
            → (del : chain p vs)
@@ -191,13 +269,32 @@ step0 : cyclicTransform zero triangleChain triangleChain
 step0 = self
 
 step1 : cyclicTransform (suc zero) triangleChain chain1
-step1 = rebase self
+step1 = rebase  self
 
 step2 : cyclicTransform (suc (suc zero)) triangleChain chain2
 step2 = rebase step1
 
 c2 : cyclicTransform (suc zero) chain2 triangleChain
 c2 = rebase self
+
+dAB dBA dBC dCB dCA dAC : dart
+dAB = mkDart eAB
+dBA = mkDart (inv eAB)
+dBC = mkDart eBC
+dCB = mkDart (inv eBC)
+dCA = mkDart eCA
+dAC = mkDart (inv eCA)
+
+triRot : rotMap 3
+triRot = cons A (r2 eAB (inv eCA) {atomD} {dualD})
+       (cons B (r2 eBC (inv eAB) {atomD} {dualD})
+       (cons C (r2 eCA (inv eBC) {atomD} {dualD}) nil))
+
+test-len : proj₁ (cyclic triRot dAB) ≡ 3
+test-len = refl
+
+test-darts : proj₁ (proj₂ (cyclic triRot dAB)) ≡ dAB ∷ dBC ∷ dCA ∷ []
+test-darts = refl
 
 {--
 data cyclicTransform {len : ℕ} : ∀ {x y xs ys} -> (offset : Fin (suc len)) ->
