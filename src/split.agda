@@ -9,7 +9,7 @@ open import Data.Bool using (Bool;true;false)
 open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
 open import Data.List using (List; []; _∷_; _++_)
 open import Data.Fin using (Fin; zero; suc)
-open import Data.Vec using (Vec; []; _∷_; _++_)
+open import Data.Vec using (Vec; []; _∷_; _++_;map)
 open import Data.List.Properties
 open import Data.Nat.Properties using (+-identityʳ; +-identityˡ)
 open import Data.Fin using (Fin; zero; suc; inject₁)
@@ -18,6 +18,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
 open import Data.Product using (_×_; _,_; proj₁; proj₂)
+open import Data.Vec using (Vec; []; _∷_; init)
 
 
 data path : (head curr : Vertex) -> (len : ℕ) -> Vec dart len -> Set where
@@ -56,18 +57,24 @@ pathSnoc : ∀ {x y z k es}
 pathSnoc (nil x)       e = cons e (nil _)
 pathSnoc (cons e' p)   e = cons e' (pathSnoc p e)
 
-data cyclicTransform : ∀ {len} {x y xs ys} → Fin (len)
-  → path x x len xs
-  → path y y len ys
+
+data cyclicTransform : ∀ {len} {x y xs ys del1 del2} → Fin len
+  → {p1 : path x x len xs} → chain p1 del1
+  → {p2 : path y y len ys} → chain p2 del2
   → Set where
-  self : ∀ {k x xs} {p : path x x (suc k) xs}
-       → cyclicTransform zero p p
-  rebase : ∀ {k : ℕ} {x y y' xs es m}
+
+  self : ∀ {k x xs del} {p : path x x (suc k) xs} {c : chain p del}
+       → cyclicTransform zero c c
+
+  rebase : ∀ {k x y y' xs es m del1 del2 del3}
          → {p : path x x (suc k) xs}
          → {e : Edge y' y}
          → {p' : path y y' k es}
-         → cyclicTransform (inject₁ m) p (cons e p')
-         → cyclicTransform (suc m) p (pathSnoc p' e)
+         → {c : chain p del1}
+         → {sc : chain (cons e p') del2}
+         → {ssc : chain (pathSnoc p' e) del3}
+         → cyclicTransform (inject₁ m) c sc
+         → cyclicTransform (suc m) c ssc
 
 _≢_ : ∀ {a} {A : Set a} → A → A → Set a
 x ≢ y = ¬ (x ≡ y)
@@ -85,6 +92,58 @@ data exhaust (s : Vertex) {n : ℕ}: ∀ {k} ->
 data Selected (s : Vertex) {n k} {input : Vec (Fin n × Vertex) k} {pos : List (Fin n)}
              (ex : exhaust s input pos) : Fin n → Set where
   selected : (i : Fin n) → i ∈ pos → Selected s ex i
+
+
+-- data chain : ∀ {x y n rho} -> path x y n rho -> Vec Vertex (suc n) -> Set where
+--data exhaust (s : Vertex) {n : ℕ}: ∀ {k} ->
+ --   (input : Vec (Fin n × Vertex) k) → List (Fin n) → Set where
+
+enrich : ∀ {k} → Vec Vertex k → Vec (Fin k × Vertex) k
+enrich []       = []
+enrich (x ∷ xs) = (zero , x) ∷ map (λ { (i , y) → (suc i , y) }) (enrich xs)
+
+{--
+record chainBundle where
+  constructor
+  i : Fin n
+  pin : Selected s ex i
+  transform : cyclicTransform i del sbase
+--}
+--
+
+record chainBundle
+    {len : ℕ} {x : Vertex} {xs : Vec dart len}
+    {p : path x x len xs} {vs : Vec Vertex (suc len)}
+    (del : chain p vs) (s : Vertex)
+    {pos : List (Fin len)}
+    (ex : exhaust s (enrich (init vs)) pos)
+    : Set where
+  constructor mkBundle
+  field
+    i         : Fin len
+    pin       : Selected s ex i
+    {ys}      : Vec dart len
+    {q}       : path s s len ys
+    {ws}      : Vec Vertex (len)
+    sbase     : chain q (s ∷ ws)
+    transform : cyclicTransform i del sbase
+
+enumChains : ∀ {len x xs} {p : path x x len xs} {vs : Vec Vertex (suc len)}
+           → (del : chain p vs)
+           → (s : Vertex)
+           → (pos : List (Fin len))
+           → (ex : exhaust s (enrich (init vs)) pos)
+           → Vec (chainBundle del s ex) (Data.List.length pos)
+enumChains del s [] ex = []
+enumChains del s (sindex ∷ pos) ex = {! !}
+
+{--
+a : (s : Vertex) -> 
+  sbase : chain p (s :: rest) 
+  ex : s (enrich del) pos
+  Selected s ex i -- constraints it so that s always occurs at ith offset of del
+  cyclicTransform i del sbase
+--}
 
 A B C : Vertex
 A = mkVertex (free 0)
@@ -115,21 +174,29 @@ triangleChain = suc (suc (suc self))
 triangleCycle : cycle triangle triangleChain
 triangleCycle = loops triangleChain
 
--- offset 0: triangle itself
-step0 : cyclicTransform zero triangle triangle
+path1 : path B B 3 (mkDart eBC ∷ mkDart eCA ∷ mkDart eAB ∷ [])
+path1 = cons eBC (cons eCA (cons eAB (nil B)))
+
+chain1 : chain path1 (B ∷ C ∷ A ∷ B ∷ [])
+chain1 = suc (suc (suc self))
+
+path2 : path C C 3 (mkDart eCA ∷ mkDart eAB ∷ mkDart eBC ∷ [])
+path2 = cons eCA (cons eAB (cons eBC (nil C)))
+
+chain2 : chain path2 (C ∷ A ∷ B ∷ C ∷ [])
+chain2 = suc (suc (suc self))
+
+-- rotations, now chain-indexed
+step0 : cyclicTransform zero triangleChain triangleChain
 step0 = self
 
-step1 : cyclicTransform (suc zero) triangle
-         (cons eBC (cons eCA (cons eAB (nil B))))
+step1 : cyclicTransform (suc zero) triangleChain chain1
 step1 = rebase self
 
-step2 : cyclicTransform (suc (suc zero)) triangle
-         (cons eCA (cons eAB (cons eBC (nil C))))
-step2 = rebase (rebase self)
+step2 : cyclicTransform (suc (suc zero)) triangleChain chain2
+step2 = rebase step1
 
-c2 : cyclicTransform (suc zero)
-      (cons eCA (cons eAB (cons eBC (nil C))))
-      triangle
+c2 : cyclicTransform (suc zero) chain2 triangleChain
 c2 = rebase self
 
 {--
