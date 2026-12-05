@@ -1,6 +1,9 @@
 module split where
 
 open import core
+open import Data.Bool using (Bool; true; false)
+open import Relation.Nullary.Decidable using (⌊_⌋)
+open import Data.Bool using (Bool;true;false)
 open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
 open import Data.List using (List; []; _∷_; _++_)
 open import Data.Fin using (Fin; zero; suc)
@@ -9,6 +12,11 @@ open import Data.List.Properties
 open import Data.Nat.Properties using (+-identityʳ; +-identityˡ)
 open import Data.Fin using (Fin; zero; suc; inject₁)
 open import Data.Product using (Σ; _,_; proj₁; proj₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl)
+open import Relation.Nullary.Negation using (¬_)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
+open import Data.Product using (_×_; _,_; proj₁; proj₂)
+
 
 data path : (head curr : Vertex) -> (len : ℕ) -> List dart -> Set where
   nil  : (x : Vertex) -> path x x 0 []
@@ -42,7 +50,7 @@ pathSnoc : ∀ {x y z k es}
 pathSnoc (nil x)       e = cons e (nil _)
 pathSnoc (cons e' p)   e = cons e' (pathSnoc p e)
 
-data cyclicTransform : ∀ {x y xs ys len} → ℕ
+data cyclicTransform : ∀ {x y xs ys len} → Fin (len)
   → path x x len xs
   → path y y len ys
   → Set where
@@ -54,8 +62,21 @@ data cyclicTransform : ∀ {x y xs ys len} → ℕ
          → {p : path x x (suc k) xs}
          → {e : Edge y' y}
          → {p' : path y y' k es}
-         → cyclicTransform m p (cons e p')
+         → cyclicTransform (inject₁ m) p (cons e p')
          → cyclicTransform (suc m) p (pathSnoc p' e)
+
+_≢_ : ∀ {a} {A : Set a} → A → A → Set a
+x ≢ y = ¬ (x ≡ y)
+
+data exhaust (s : Vertex) {n : ℕ}: ∀ {k} ->
+    (input : Vec (Fin n × Vertex) k) → List (Fin n) → Set where
+  nil   : exhaust s [] []
+  keep : ∀ {i x xs pos} → x ≡ s →
+         exhaust s xs pos →
+         exhaust s ((i , x) ∷ xs) (i ∷ pos)
+  drop : ∀ {i x xs pos} → x ≢ s →
+         exhaust s xs pos →
+         exhaust s ((i , x) ∷ xs) pos
 
 A B C : Vertex
 A = mkVertex (free 0)
@@ -90,7 +111,6 @@ triangleCycle = loops triangleChain
 step0 : cyclicTransform zero triangle triangle
 step0 = self
 
-{--
 step1 : cyclicTransform (suc zero) triangle
          (cons eBC (cons eCA (cons eAB (nil B))))
 step1 = rebase self
@@ -103,7 +123,7 @@ c2 : cyclicTransform (suc zero)
       (cons eCA (cons eAB (cons eBC (nil C))))
       triangle
 c2 = rebase self
---}
+
 {--
 data cyclicTransform {len : ℕ} : ∀ {x y xs ys} -> (offset : Fin (suc len)) ->
   path x x (suc len) xs -> path y y (suc len) ys -> Set where
