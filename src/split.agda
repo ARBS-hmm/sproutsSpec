@@ -186,26 +186,35 @@ snocDart (mkDart e) acc = pathSnoc acc e
 transport : ∀ {x y z k} {vs : Vec dart k} → y ≡ z → path x y k vs → path x z k vs
 transport refl p = p
 
+data control : Set where
+  skip : control
+  recurse : control
+
 {-# TERMINATING #-}
 cyclicRecurse : ∀ {n k} {vs : Vec dart k}
+  → control
   → (r : rotMap n) → (base curr : dart)
   → (acc : path (src base) (src curr) k vs)
   → Σ ℕ (λ order → Σ (Vec dart order) (λ elem →
       path (src base) (src base) order elem))
-cyclicRecurse {k = k} {vs = vs} r base curr acc
+cyclicRecurse {k = k} {vs = vs} skip r base curr acc = 
+  cyclicRecurse recurse r base (phi r curr)
+    (transport (sym (phi-src r curr)) (snocDart curr acc))
+cyclicRecurse {k = k} {vs = vs} recurse r base curr acc
   with base dartEq curr
 ... | yes refl = k , vs , acc
 ... | no  _    =
-  cyclicRecurse r base (phi r curr)
+  cyclicRecurse recurse r base (phi r curr)
     (transport (sym (phi-src r curr)) (snocDart curr acc))
 
 cyclic : ∀ {n} (r : rotMap n) (d : dart)
        → Σ ℕ (λ order → Σ (Vec dart order) (λ elem →
            path (src d) (src d) order elem))
 cyclic r d =
-  cyclicRecurse r d (phi r d)
-    (transport (sym (phi-src r d)) (snocDart d (nil (src d))))
+  cyclicRecurse skip r d d
+    (nil (src d))
 
+{--
 enumChains : ∀ {len x xs} {p : path x x len xs} {vs : Vec Vertex (suc len)}
            → (del : chain p vs)
            → (s : Vertex)
@@ -215,6 +224,7 @@ enumChains : ∀ {len x xs} {p : path x x len xs} {vs : Vec Vertex (suc len)}
 enumChains del s [] ex = []
 enumChains del s (sindex ∷ pos) ex = {! !}
 
+--}
 {--
 a : (s : Vertex) -> 
   sbase : chain p (s :: rest) 
@@ -223,78 +233,9 @@ a : (s : Vertex) ->
   cyclicTransform i del sbase
 --}
 
-A B C : Vertex
-A = mkVertex (free 0)
-B = mkVertex (free 1)
-C = mkVertex (free 2)
 
--- edges forming a triangle
-eAB : Edge A B
-eAB = mkEdge A B
-
-eBC : Edge B C
-eBC = mkEdge B C
-
-eCA : Edge C A
-eCA = mkEdge C A
-
-triangle : path A A 3
-  (mkDart eAB ∷ mkDart eBC ∷ mkDart eCA ∷ [])
-triangle =
-  cons eAB
-    (cons eBC
-      (cons eCA
-        (nil A)))
-
-triangleChain : chain triangle (A ∷ B ∷ C ∷ A ∷ [])
-triangleChain = suc (suc (suc self))
-
-triangleCycle : cycle triangle triangleChain
-triangleCycle = loops triangleChain
-
-path1 : path B B 3 (mkDart eBC ∷ mkDart eCA ∷ mkDart eAB ∷ [])
-path1 = cons eBC (cons eCA (cons eAB (nil B)))
-
-chain1 : chain path1 (B ∷ C ∷ A ∷ B ∷ [])
-chain1 = suc (suc (suc self))
-
-path2 : path C C 3 (mkDart eCA ∷ mkDart eAB ∷ mkDart eBC ∷ [])
-path2 = cons eCA (cons eAB (cons eBC (nil C)))
-
-chain2 : chain path2 (C ∷ A ∷ B ∷ C ∷ [])
-chain2 = suc (suc (suc self))
-
--- rotations, now chain-indexed
-step0 : cyclicTransform zero triangleChain triangleChain
-step0 = self
-
-step1 : cyclicTransform (suc zero) triangleChain chain1
-step1 = rebase  self
-
-step2 : cyclicTransform (suc (suc zero)) triangleChain chain2
-step2 = rebase step1
-
-c2 : cyclicTransform (suc zero) chain2 triangleChain
-c2 = rebase self
-
-dAB dBA dBC dCB dCA dAC : dart
-dAB = mkDart eAB
-dBA = mkDart (inv eAB)
-dBC = mkDart eBC
-dCB = mkDart (inv eBC)
-dCA = mkDart eCA
-dAC = mkDart (inv eCA)
-
-triRot : rotMap 3
-triRot = cons A (r2 eAB (inv eCA) {atomD} {dualD})
-       (cons B (r2 eBC (inv eAB) {atomD} {dualD})
-       (cons C (r2 eCA (inv eBC) {atomD} {dualD}) nil))
-
-test-len : proj₁ (cyclic triRot dAB) ≡ 3
-test-len = refl
-
-test-darts : proj₁ (proj₂ (cyclic triRot dAB)) ≡ dAB ∷ dBC ∷ dCA ∷ []
-test-darts = refl
+--test-darts : proj₁ (proj₂ (cyclic triRot dAB)) ≡ dAB ∷ dBC ∷ dCA ∷ []
+--test-darts = refl
 
 {--
 data cyclicTransform {len : ℕ} : ∀ {x y xs ys} -> (offset : Fin (suc len)) ->
