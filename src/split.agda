@@ -119,7 +119,8 @@ record chainBundle
   constructor mkBundle
   field
     i         : Fin len
-    pin       : Selected s ex i
+    pin       : Selected s ex i 
+    --Constraint offset derived from i brings s to front
     {ys}      : Vec dart len
     {q}       : path s s len ys
     {ws}      : Vec Vertex (len)
@@ -218,7 +219,7 @@ cyclic r d =
   cyclicRecurse skip r d d
     (nil (src d))
 
-{--
+{-
 -- commented temporarily 
 enumChains : ∀ {len x xs} {p : path x x len xs} {vs : Vec Vertex (suc len)}
            → (del : chain p vs)
@@ -235,4 +236,6 @@ enumChains del s (sindex ∷ pos) ex = {! !}
 -- record chainBundle -> record segmentBundle 
 -- observations on segments and complement computation
 -- segmentBundle -> arcPairBundle : record
+
+
 
