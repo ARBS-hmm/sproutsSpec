@@ -33,15 +33,6 @@ data Space : ∀ {x n peri} → path x x n peri → Set where
 esp : Set
 esp = Σ Vertex (λ y → Σ ℕ (λ n → Σ (Vec dart n) (λ peri →
           Σ (path y y n peri) Space)))
-
-data Move : List esp → List esp → Set where
-  into : ∀ {x n} {peri : Vec dart (suc n)} {del : path x x (suc n) peri}
-           {old moved rest xs : List esp}
--- force moved and choose move -> force ++ chose 
--- only when s and t are in same del
-       → xs ↭ ((x , suc n , peri , del , join del old) ∷ (moved Data.List.++ rest))
-       → Move xs ((x , suc n , peri , del , join del (old Data.List.++ moved)) ∷ rest)
-
 del : Set
 del = Σ Vertex (λ x → Σ ℕ (λ n → Σ (Vec dart (suc n)) (λ peri →
         path x x (suc n) peri)))
@@ -55,3 +46,13 @@ data sG : del -> esp -> esp -> Set where
 -- alpha not in del1 and del2 but in del
 -- and (walk a, walk a') = (del, del)
 -- -> s1 sum s2 via alpha
+
+data Move : List esp → List esp → Set where
+  into : ∀ {x n} {peri : Vec dart (suc n)} {del : path x x (suc n) peri}
+           {old moved rest xs : List esp}
+-- force moved and choose move -> force ++ chose 
+-- only when s and t are in same del
+       → xs ↭ ((x , suc n , peri , del , join del old) ∷ (moved Data.List.++ rest))
+       → Move xs ((x , suc n , peri , del , join del (old Data.List.++ moved)) ∷ rest)
+
+data transform : del -> esp -> esp -> Set where
