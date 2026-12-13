@@ -18,7 +18,14 @@ open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Relation.Nullary.Negation using (¬_)
 open import Data.List.Relation.Binary.Permutation.Propositional
 
-data Space : ∀ {x n peri} → path x x n peri → Set where
+data SpaceTy : Set where
+  point : SpaceTy
+  atomic : SpaceTy
+  joint : SpaceTy 
+
+data Space : ∀ {x n peri} → SpaceTy -> path x x n peri → Set where
+
+{--data Space : ∀ {x n peri} → path x x n peri → Set where
   s0      : ∀ {x}
           → List (Σ Vertex (λ y → Σ ℕ (λ n → Σ (Vec dart n) (λ peri →
               Σ (path y y n peri) Space))))
@@ -44,8 +51,9 @@ data sG : del -> esp -> esp -> Set where
 -- _sum_via_ : (alpha : path x y) 
 -- x in del1 y in del2 
 -- alpha not in del1 and del2 but in del
--- and (walk a, walk a') = (del, del)
 -- -> s1 sum s2 via alpha
+--  _nest_via_ : (alpha : path ...) -> 
+--  alpha not in any of del del1 del2
 
 data Move : List esp → List esp → Set where
   into : ∀ {x n} {peri : Vec dart (suc n)} {del : path x x (suc n) peri}
@@ -56,3 +64,5 @@ data Move : List esp → List esp → Set where
        → Move xs ((x , suc n , peri , del , join del (old Data.List.++ moved)) ∷ rest)
 
 data transform : del -> esp -> esp -> Set where
+
+--}
