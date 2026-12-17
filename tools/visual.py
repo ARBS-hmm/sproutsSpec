@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-"""Draw the graph in gen_rotmap.py, respecting rotation order if planar."""
 import os
 import matplotlib.pyplot as plt
 import networkx as nx

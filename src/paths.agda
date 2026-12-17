@@ -37,7 +37,7 @@ data arc : ∀ {n k ds} -> (x y : Vertex) ->
   step : ∀ {x y n z head root} {r : rotMap n} -> {k : ℕ} {ds : Vec dart k}
     -> (new : Edge z x)
     -> (rho : path x y k ds)
-    -> {((mkDart new) ≢ root)}
+    -> {{((mkDart new) ≢ root)}}
     -> (sigma r (alpha (mkDart new)) ≡ head)
     -> arc x y r rho head root 
     -> arc z y r (cons new rho) (mkDart new) root
@@ -69,8 +69,8 @@ data rotate {k m : ℕ} {r : rotMap m} :
   → arc v v r p2 head2 root2
   → Set where
 
-  self : ∀ {u len head root} {ds : Vec dart len}
-           {p : path u u len ds}
+  self : ∀ {u len head root} {ds : Vec dart (suc len)}
+           {p : path u u (suc len) ds}
            {a : arc u u r p head root}
        → rotate zero a a
 
@@ -84,3 +84,15 @@ data rotate {k m : ℕ} {r : rotMap m} :
          → rotate (inject₁ t) a1 a2
          → rotate (suc t) a1 a3
 
+data linkOrientation : Set where
+  external : linkOrientation
+  internal : linkOrientation
+
+insertRot : ∀ {v} → Vertex -> linkOrientation → Rot v → Rot v
+insertRot x m rot = {!!} 
+
+rotMap-extension : ∀ {n} -> Vertex -> linkOrientation -> rotMap n -> rotMap n
+rotMap-extension x m nil = nil
+rotMap-extension x m (cons center rot r) with (x vertexEq center)
+... | no _  = cons center rot (rotMap-extension x m r)
+... | yes p = cons center (insertRot x m rot) r
