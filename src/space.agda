@@ -19,12 +19,31 @@ open import Relation.Nullary.Negation using (¬_)
 open import Data.List.Relation.Binary.Permutation.Propositional
 
 data SpaceTy : Set where
-  point : SpaceTy
+  point  : SpaceTy
   atomic : SpaceTy
-  joint : SpaceTy 
+  joint  : SpaceTy
 
-data Space : ∀ {x n peri} → SpaceTy -> path x x n peri → Set where
+mutual
+  record Child : Set where
+    inductive
+    field
+      y    : Vertex
+      n    : ℕ
+      peri : Vec dart (suc n)
+      bdry : path y y (suc n) peri
+      ty   : SpaceTy
+      sp   : Space ty bdry
 
+  data Space : ∀ {x n peri} → SpaceTy → path x x n peri → Set where
+    pointSpace : ∀ {x} → Space point (nil x)
+    atomSpace  : ∀ {x n peri} (del : path x x n peri)
+               → List Child → Space atomic del
+{--    _+_via_ : (s1 : Space del1) -> Space del2 -> alpha -> 
+	Space (del1 at x ++ alpha ++ del2 at y ++ alpha inv) 
+      _*_via_ : (s1 : Space del1) -> Space del2 -> alpha -> 
+	Space (glue del1 to del2 along alpha seam)
+
+--}
 {--data Space : ∀ {x n peri} → path x x n peri → Set where
   s0      : ∀ {x}
           → List (Σ Vertex (λ y → Σ ℕ (λ n → Σ (Vec dart n) (λ peri →
