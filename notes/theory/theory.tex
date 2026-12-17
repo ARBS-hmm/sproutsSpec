@@ -149,11 +149,6 @@ logic says that an action on part of the memory leaves the rest
 unchanged~\cite{orc,reynolds}. The locality we want for transitions on spaces
 has the same flavor. We have not worked out the precise relationship.
 
-\paragraph{Tree automata and transducers.}
-The question of how information flows between a space and its subspaces
-(Section~\ref{sec:questions}) suggests tree automata and tree
-transducers~\cite{tata,fv}.
-
 \paragraph{Nimbers.}
 The theory of impartial games goes back to Sprague~\cite{sprague} and
 Grundy~\cite{grundy}, and is presented in \emph{Winning Ways}~\cite{wways}.
@@ -223,38 +218,28 @@ separation logic~\cite{orc,reynolds}.
 \section{Spaces}
 \label{sec:spaces}
 
-Each space is indexed by a set or vector of vertices that it contains,
-which we denote by $\mathsf{dom}$. The vertices of $\mathsf{dom}$ are
-partitioned into two sets: the boundary vertices $\delta$ and the internal
-vertices $\epsilon$.
+A Space is a closed arc built from a rotation system $r$,
+i.e.\ it is a data structure containing the darts or vertices in each cycle of $r$.
 
-Up to isomorphism, the domain is therefore given by
+Each space has an inclusion map $\epsilon$, which maps a space boundary
+to a list of space boundaries. Intuitively, $\epsilon$ answers the question
+``what lies directly within this boundary?''. It records how the separate
+connected components are placed relative to each other, which the rotation
+system alone does not tell us. It only looks one level down
+deeper is found by applying $\epsilon$ again.
 
-\[
-\mathsf{dom} \cong \delta \mathbin{+\!\!+} \epsilon.
-\]
+The space boundaries in the image of $\epsilon$ are the faces which are
+selected to be the outer walk in the drawing.
 
-Suppose $S_1$ and $S_2$ are subspaces of $S_3$. With respect to $S_3$, it is
-possible to connect two points belonging to the boundaries of $S_1$ and
-$S_2$. When the two spaces are disconnected, their domains and internal
-vertices are combined naturally. We can then regard the transformation as
+$\epsilon$ of a selected outer face consequently maps to its siblings,
+which we assume to be inside of the outer boundary.
 
-\[
-S_3([S_1,S_2])
-\longrightarrow
-S_3([S_1 \mathbin{\otimes} S_2]).
-\]
-
-If the two points belong to the boundary of the same space, whether that
-space is atomic or composite, the connection instead introduces a path
-$p$ into the internal structure of the space and updates its boundary
-accordingly.
-
-The connections between vertices are described by a combinatorial
-map~\cite{edmonds,tutte,gt,mt}, and the root boundary plays the role of fixing
-the orientation of the drawing. As discussed in Section~\ref{sec:related}, the
-two cases above resemble the two kinds of move on boundaries in the string
-representations of~\cite{ajs,lv}.
+The fundamental space $s_0$ contains all other drawings.
+Hence, in a basic case, the image of the boundary of $s_0$
+(which is an abstract object) specifies which faces appear as the
+outer face boundary in each connected component.
+Similarly, for a collection of dots enclosed in a loop,
+$\epsilon$ of the boundary of the loop yields the point boundaries.
 
 \section{Split-Inclusion Sequence Proposition}
 
@@ -285,50 +270,6 @@ work. A formal proof should clarify how the structure of a split-inclusion
 sequence determines, constrains, or interacts with the chirality induced by
 inclusion.
 
-\section{Nimbers and compatibility hypothesis}
-\label{sec:nimbers}
-
-We propose to specify the win condition by a map from spaces to natural
-numbers,
-\[
-\mathsf{nim} : \mathsf{Space} \to \mathbb{N},
-\]
-assigning to each space $S$ a \emph{nimber} $\mathsf{nim}(S)$. Under normal
-play, a space is winning for the player to move exactly when its nimber is
-nonzero:
-\[
-\mathsf{Win}(S) \iff \mathsf{nim}(S) \neq 0.
-\]
-
-In the classical theory~\cite{sprague,grundy,wways}, the nimber of a position
-is the least natural number that is not the nimber of a position reachable in
-one move. Our map is meant to be this, once transitions on spaces are pinned
-down.
-
-\begin{hypothesis}[Compatibility with the tensor product]
-\label{hyp:compat}
-For spaces $S_1$ and $S_2$ for which $S_1 \otimes S_2$ is defined,
-\[
-\mathsf{nim}(S_1 \otimes S_2) \;=\; \mathsf{nim}(S_1) \oplus \mathsf{nim}(S_2),
-\]
-where $\oplus$ denotes bitwise exclusive-or. Equivalently, $\mathsf{nim}$ is
-a homomorphism from spaces under $\otimes$ to $(\mathbb{N}, \oplus, 0)$.
-\end{hypothesis}
-
-Since every space is expected to have a full decomposition into smaller
-spaces under $\otimes$, Hypothesis~\ref{hyp:compat} would reduce the nimber of
-any space to the nimbers of the pieces of its decomposition.
-
-This is the same decomposition principle that computer analyses of Sprouts
-exploit when they treat independent lands separately~\cite{lv}.
-
-\paragraph{Status.}
-Both the definition of $\mathsf{nim}$ and Hypothesis~\ref{hyp:compat} are
-proposals. The precise definition of $\mathsf{nim}$, the conditions under
-which $S_1 \otimes S_2$ is defined, and a proof or counterexample of the
-hypothesis are left open. The idea follows the Sprague--Grundy theory of
-impartial games~\cite{sprague,grundy,wways}.
-
 \section{Research Questions}
 \label{sec:questions}
 
@@ -347,12 +288,6 @@ transducer theory~\cite{tata,fv}?
 \item How should two spaces be joined? The operation itself is fairly
 obvious, but how do we combine the indices, accumulated vertices, edge
 definitions, and other information while avoiding conflicting identifiers?
-
-\item Is the resulting calculus well-defined? Does it have any useful or
-desirable properties?
-
-\item For which pairs of spaces is the tensor product defined in a way that
-could be compatible with the nimber (Hypothesis~\ref{hyp:compat})?
 
 \item How does this construction relate to the existing string
 representations of positions~\cite{ajs,lv}? Is it a re-encoding of them, or
@@ -385,10 +320,6 @@ for Your Mathematical Plays}, vol.~1, 2nd ed., A K Peters, 2001.
 
 \bibitem{ajs} D. Applegate, G. Jacobson, D. Sleator, \emph{Computer Analysis
 of Sprouts}, Tech.\ Report CMU-CS-91-144, Carnegie Mellon University, 1991.
-
-\bibitem{lv} J. Lemoine, S. Viennot, Computer analysis of Sprouts with
-nimbers, in \emph{Games of No Chance 4}, MSRI Publ.~63, Cambridge Univ.\
-Press, 2015, 161--181 (arXiv:1008.2320).
 
 \bibitem{lvm} J. Lemoine, S. Viennot, Analysis of mis\`ere Sprouts game with
 reduced canonical trees, arXiv:0908.4407, 2009.
