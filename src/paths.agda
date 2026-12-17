@@ -88,11 +88,11 @@ data linkOrientation : Set where
   external : linkOrientation
   internal : linkOrientation
 
-insertRot : ∀ {v} → Vertex -> linkOrientation → Rot v → Rot v
-insertRot x m rot = {!!} 
+insertRot : ∀ {v} → (eta : Vertex) -> linkOrientation → Rot v → Rot v
+insertRot eta m r = ?
 
-rotMap-extension : ∀ {n} -> Vertex -> linkOrientation -> rotMap n -> rotMap n
-rotMap-extension x m nil = nil
-rotMap-extension x m (cons center rot r) with (x vertexEq center)
-... | no _  = cons center rot (rotMap-extension x m r)
-... | yes p = cons center (insertRot x m rot) r
+rotMap-extension : ∀ {n} -> (eta target : Vertex) -> linkOrientation -> rotMap n -> rotMap n
+rotMap-extension eta target m nil = nil
+rotMap-extension eta target m (cons center rot r) with (center vertexEq target)
+... | no _  = cons center rot (rotMap-extension eta target m r)
+... | yes p = cons center (insertRot eta m rot) r
