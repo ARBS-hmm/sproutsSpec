@@ -1,0 +1,30 @@
+rotation structure and combinatorial maps 
+  -> cannonical edges
+  -> sigma and alpha maps
+path predicate and adjacency conditions
+abstract spaces
+  -> regions and classification 
+  -> asymetry required for the drawing
+    -> rooting
+epsilonMap over a hasmap
+  -> dynamic hashmap and free relation
+    -> equivalence under rotation or cycling
+  -> tagging inner and outer spaces
+  -> heirarchy and restriction to cannonical form
+classification of moves
+  -> attackSpace and inclusion
+    -> point on boundary
+    -> point on included boundary
+  -> boundary extension
+  -> boundary split
+state uniqueness and chirality specification
+  -> boundary split-section and chirality correspondence
+    -> line spaces and chirality
+    -> needs : soundness and completeness like theorems (future work)
+transport and dynamic relations
+  -> updating sigma epsilonMap
+    -> dynamic relation
+  -> locality and relative agreement of maps  
+  -> boundary computation wrt updated sigma
+conversion to diagram: 
+  future work 
