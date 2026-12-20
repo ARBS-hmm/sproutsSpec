@@ -6,6 +6,7 @@ abstract spaces
   -> regions and classification 
   -> asymetry required for the drawing
     -> rooting
+    -> fundamental space
 epsilonMap over a hasmap
   -> dynamic hashmap and free relation
     -> equivalence under rotation or cycling
@@ -17,9 +18,10 @@ classification of moves
     -> point on included boundary
   -> boundary extension
   -> boundary split
+    -> epsilon paritition
 state uniqueness and chirality specification
   -> boundary split-section and chirality correspondence
-    -> line spaces and chirality
+    -> point spaces, line spaces and chirality
     -> needs : soundness and completeness like theorems (future work)
 transport and dynamic relations
   -> updating sigma epsilonMap

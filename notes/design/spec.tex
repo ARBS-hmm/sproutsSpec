@@ -1,0 +1,397 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+
+%% ---------- macros (notation lives here, change once) ----------
+\newcommand{\Dart}{D}                 % set of darts
+\newcommand{\al}{\alpha}              % edge involution
+\newcommand{\sg}{\sigma}              % rotation (vertex permutation)
+\newcommand{\ph}{\varphi}             % face map  phi = sigma . alpha
+\newcommand{\eps}{\varepsilon}        % the epsilon map
+\newcommand{\Hm}{H}                   % the underlying hashmap
+\newcommand{\sz}{s_0}                 % fundamental space
+\newcommand{\Inner}{\mathsf{inner}}
+\newcommand{\Root}{\mathsf{root}}
+\newcommand{\tail}{\mathrm{tail}}
+\newcommand{\head}{\mathrm{head}}
+\newcommand{\sib}{\mathrm{sib}}
+\newcommand{\Sp}{\mathcal{S}}         % set of spaces
+\newcommand{\inftybd}{\infty}         % empty boundary of s_0
+\newcommand{\asp}{\mathsf{asp}}   % attack space
+\newcommand{\bd}{\partial}        % boundary of a space
+
+%% ---------- environments for settled vs tentative ----------
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{conjecture}{Conjecture}   % stated, not proved
+\newenvironment{openq}{\par\medskip\noindent\textbf{Open question.}\ }{\par\medskip}
+\newenvironment{decision}{\begin{quote}\textbf{Design decision.}\ }{\end{quote}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Design Notes: Rotation Structures, Spaces and the $\eps$-map}
+\author{ARBS}
+\date{Draft, 2026-12-20 --- work in progress, informal}
+
+\begin{document}
+\maketitle
+
+\paragraph{Status.}
+Informal notes. \emph{Definitions} are the current working choices.
+\emph{Conjectures} are stated but not proved. Red \todo{items} are unfinished.
+Sections after the $\eps$-map are stubs.
+
+\section*{Scope and overview}
+The goal is to specify a representation of states built from a combinatorial map
+(a rotation system), together with a hierarchy of regions (``spaces'') inside it,
+and the moves that change such a state. This is a specification only: no
+implementation of states is intended, and rendering a state as a diagram is future work.
+
+The picture to keep in mind: a state is a planar drawing. Each closed loop in the
+drawing bounds a region. The data we keep is (i) the rotation system, which says
+how edges meet at vertices, and (ii) the $\eps$-map, which says which regions
+sit inside which.
+
+%% =====================================================================
+\section{Rotation structure and combinatorial maps}
+
+\begin{definition}[Rotation structure]
+A rotation structure is a triple $(\Dart,\al,\sg)$ where $\Dart$ is a finite set of
+\emph{darts}, $\al:\Dart\to\Dart$ is a fixed-point-free involution
+($\al\circ\al=\mathrm{id}$, $\al(d)\neq d$), and $\sg:\Dart\to\Dart$ is a
+permutation.
+\end{definition}
+
+Intuition: a dart is one end of an edge, so an undirected edge is a pair
+$\{d,\al(d)\}$. The orbits of $\sg$ are the vertices, and $\sg$ lists the darts
+around a vertex in cyclic order.
+
+\subsection{Canonical edges}
+Each undirected edge has two darts, so a choice is needed whenever we want a single
+name for the edge.
+
+\begin{definition}[Canonical dart]
+For each $\al$-pair $\{d,\al(d)\}$ one dart is declared \emph{canonical}. The
+canonical darts form a set $\Dart^{+}$ with exactly one dart from each pair.
+\end{definition}
+
+\todo{Fix the rule for choosing the canonical dart. Working assumption: the one
+with the smaller index. This must be stable under the moves, check when writing the
+moves section.}
+
+\subsection{Sigma and alpha maps}
+Define $\tail(d)$ as the $\sg$-orbit of $d$ (the vertex $d$ leaves from) and
+$\head(d)=\tail(\al(d))$. The \emph{face map} is
+\[
+  \ph \;=\; \sg\circ\al .
+\]
+Reading it from the right: $\al(d)$ is the reverse of $d$, starting at the head of
+$d$, and $\sg$ then moves to the next dart around that vertex. So $\ph(d)$ leaves
+from $\head(d)$, which means that following $\ph$ walks along a closed path.
+
+\begin{example}[Triangle, used as the running example]\label{ex:tri}
+Vertices $1,2,3$. Darts $a:1\to2$, $b:2\to3$, $c:3\to1$ and their reverses
+$a',b',c'$, with $\al$ swapping each dart with its reverse. At each vertex there are
+two darts and $\sg$ swaps them: $\sg$ has cycles
+$(a\;c')$ at $1$, $(b\;a')$ at $2$, $(c\;b')$ at $3$. Then
+\[
+  \ph:\; a\mapsto b\mapsto c\mapsto a,
+  \qquad
+  a'\mapsto c'\mapsto b'\mapsto a'.
+\]
+There are two $\ph$-orbits, $(a\,b\,c)$ and $(a'\,c'\,b')$, the two sides of the loop.
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2, every node/.style={font=\small}]
+  \coordinate (v1) at (0,0);
+  \coordinate (v2) at (2,0);
+  \coordinate (v3) at (1,1.6);
+  \draw[->, thick] (v1) -- node[below]{$a$} (v2);
+  \draw[->, thick] (v2) -- node[right]{$b$} (v3);
+  \draw[->, thick] (v3) -- node[left]{$c$} (v1);
+  \foreach \p/\n/\pos in {v1/1/left, v2/2/right, v3/3/above}
+    \node[circle, fill=black, inner sep=1.5pt, label=\pos:{$\n$}] at (\p) {};
+  \node at (1,0.55) {$(a\,b\,c)$};
+  \node at (3.4,0.8) {$(a'\,c'\,b')$};
+\end{tikzpicture}
+\end{center}
+
+%% =====================================================================
+\section{Path predicate and adjacency conditions}
+
+Boundaries of spaces are represented by paths, as a dependent structure: the
+well-formedness of a boundary is part of its type, not a separate check.
+
+\begin{definition}[Adjacency]
+Darts $d,e$ are \emph{adjacent}, written $d\to e$, when $\head(d)=\tail(e)$.
+\end{definition}
+
+\begin{definition}[Path]
+A path of length $n$ is a sequence of darts $d_1,\dots,d_n$ with $d_i\to d_{i+1}$
+for all $i<n$. It is \emph{closed} if moreover $d_n\to d_1$.
+\end{definition}
+
+By the computation in the previous section, $d\to\ph(d)$ for every $d$, so
+each $\ph$-orbit is a closed path.
+
+\todo{State the path type as an indexed family (indexed by start vertex, end
+vertex and length), matching the form used in the formal development.}
+
+%% =====================================================================
+\section{Abstract spaces}
+
+\subsection{Regions and classification}
+\begin{definition}[Space]
+A \emph{space} is a closed path whose darts, in order, form one orbit of $\ph$.
+Equivalently, a space is a face of the rotation structure. (These are called
+\emph{regions} in the literature.)
+\end{definition}
+
+Note that a space is a \emph{cyclic} sequence: $(a\,b\,c)$, $(b\,c\,a)$ and
+$(c\,a\,b)$ are the same face. This matters in the $\eps$-map section.
+
+Spaces are classified as $\Inner$ or $\Root$. The meaning of the two tags is
+given with the $\eps$-map; at this level it is only a tag on a space.
+
+\subsection{Asymmetry required for the drawing}
+On a sphere there is no intrinsic inside or outside. In Example~\ref{ex:tri}, nothing
+distinguishes $(a\,b\,c)$ from $(a'\,c'\,b')$. A drawing needs this symmetry broken,
+and the choice also fixes a reflection (chirality), since the other choice gives the
+mirror image of the same map.
+
+\subsubsection{Rooting}
+\emph{Rooting} chooses which of the two faces of a loop is the one seen from
+outside the loop. Tagging the outside face $\Root$ and the inside face $\Inner$
+fixes the drawing. In Example~\ref{ex:tri}, one choice tags $(a\,b\,c)$ as $\Inner$
+and $(a'\,c'\,b')$ as $\Root$; the other choice gives the mirror drawing.
+
+\begin{decision}
+\textbf{Naming.} The tag $\Root$ may be renamed (formerly ``outer''). It must not
+be confused with the verb \emph{rooting}, and not every $\Root$-tagged space is the
+fundamental space.
+\end{decision}
+
+\subsubsection{Fundamental space}
+There is a distinguished space $\sz$, the \emph{fundamental space}, which is the
+free space containing the whole drawing. It is $\Inner$ by definition. Its boundary
+is a special abstract object $\inftybd$ with no elements (like a point at infinity),
+so $\sz$ is not an orbit of $\ph$ in the usual sense.
+
+%% =====================================================================
+\section{epsilonMap over a hashmap}
+
+\begin{definition}[$\eps$-map]
+The $\eps$-map relates a space to the spaces inside it,
+$\eps:\Sp\to[\Sp]$. Its keys are spaces.
+\end{definition}
+
+The $\eps$-map is \emph{dynamic} (it changes at runtime) and \emph{constrained}:
+it is built on a plain hashmap $\Hm$ and extends it. The hashmap can be edited
+freely, but the constraints on the type of $\eps$ force further derived entries.
+
+\subsection{Dynamic hashmap and free relation}
+Only $\Inner$ spaces are keys of $\Hm$:
+\[
+  \Hm:\;\Inner\text{-spaces}\;\to\;[\Root\text{-spaces}].
+\]
+For an inner space $S$, $\Hm(S)$ lists the $\Root$ faces (outer boundaries, as
+they appear in the drawing) of the spaces drawn directly inside $S$. This is not the
+subspace relation: it maps a face to the \emph{outer boundaries} of what is inside.
+
+\todo{Pin down ``free relation'': presumably $\Hm$ read as an unconstrained
+relation, with $\eps$ its constrained extension. Confirm.}
+
+\subsubsection{Equivalence under rotation or cycling}
+Since spaces are cyclic, a key can be written as any rotation of its dart list.
+
+\begin{openq}
+Should a key be a fixed canonical rotation (cheap lookup, but every update must
+renormalise), or an arbitrary rotation compared up to cyclic equivalence (cheap
+update, but lookup compares orbits)? Current working assumption: the second, with
+equality up to rotation.
+\end{openq}
+
+\subsection{Tagging inner and outer spaces}
+The two tags give $\eps$ two different meanings:
+\begin{center}
+\begin{tabular}{lll}
+ tag & stored in $\Hm$? & meaning of $\eps(S)$\\\hline
+ $\Inner$ & yes & roots of the spaces drawn directly inside $S$\\
+ $\Root$  & no, derived & the siblings of $S$ (other roots with the same parent)
+\end{tabular}
+\end{center}
+
+\begin{definition}[Derived sibling relation]
+For a root space $R$ with parent $P$ (the inner space with $R\in\Hm(P)$),
+\[
+  \eps(R) \;=\; \sib(R) \;=\; \Hm(P)\setminus\{R\}.
+\]
+\end{definition}
+
+This is computed by a fixed static rule from $\Hm$. For $\sz$ there is no
+$\Root$ counterpart, so the sibling rule never applies to it.
+
+\begin{decision}
+\textbf{Siblings are included.} With respect to a root boundary, all its siblings are
+assumed to lie inside (be included in) it. \emph{Why:} the root face of a loop is the whole
+region outside that loop, and anything drawn beside the loop lies in that region.
+\emph{Status:} convention; the formal justification is deferred.
+\end{decision}
+
+The following are expected to follow, assuming every root has exactly one parent:
+\begin{conjecture}[Sibling relation]
+(i) $B\in\sib(A)\Rightarrow A\in\sib(B)$; (ii) $R\notin\sib(R)$;
+(iii) the root spaces are partitioned into groups, one for each parent.
+\end{conjecture}
+
+%% =====================================================================
+\section{Classification of moves}
+
+A move is carried out \emph{with respect to} a space, called its
+\emph{attackSpace} $\asp$. The attack space may be $\Inner$ or $\Root$. A move
+connects two endpoints $x,y$ by a new path $p$.
+\todo{Confirm what a move adds: a single new edge, or a longer path.}
+
+\begin{center}
+\begin{tabular}{lll}
+ class & condition on the endpoints $x,y$ & change to $\Hm$\\\hline
+ boundary split     & $x,y\in\bd\asp$ (both on the attack space) & one entry removed, two inserted\\
+ boundary extension & at least one of $x,y\notin\bd\asp$         & one entry replaced
+\end{tabular}
+\end{center}
+
+\subsection{attackSpace and inclusion}
+
+\begin{definition}[Attack space]
+The \emph{attack space} of a move is the space $\asp$ (tagged $\Inner$ or $\Root$)
+with respect to which the move is executed.
+\end{definition}
+
+The $\eps$-map is defined for both tags (stored for $\Inner$, derived for
+$\Root$), so $\eps(\asp)$ makes sense in either case. The spaces in $\eps(\asp)$ are
+the ones \emph{included} in $\asp$. This gives two ways an endpoint can be eligible:
+
+\begin{definition}[Eligible endpoint]
+A vertex $x$ is eligible with respect to $\asp$ if
+\begin{enumerate}
+  \item[(E1)] $x\in\bd\asp$, or
+  \item[(E2)] $x\in\bd B$ for some $B\in\eps(\asp)$.
+\end{enumerate}
+\end{definition}
+
+\todo{The bound of three darts per vertex is ignored here. State it later as an
+extra eligibility condition.}
+
+\subsubsection{Point on boundary}
+Case (E1): the endpoint lies on the boundary of the attack space itself.
+
+\subsubsection{Point on included boundary}
+Case (E2): the endpoint lies on the boundary of a space included in the attack
+space, that is, on the boundary of some $B\in\eps(\asp)$.
+
+\subsection{Boundary extension}
+
+\begin{definition}[Boundary extension]
+A move with endpoints $x,y$ is a \emph{boundary extension} if at least one of
+them is not in $\bd\asp$. Since both must be eligible, this leaves two cases:
+\begin{enumerate}
+  \item both $x,y$ are of type (E2), that is, both lie inside $\asp$;
+  \item one endpoint is of type (E1) and the other of type (E2).
+\end{enumerate}
+\end{definition}
+
+An extension changes exactly one entry: the old entry is removed from $\Hm$ and a
+single updated entry (with the new boundary) takes its place. No space is created
+or destroyed, only enlarged.
+
+\todo{Say which key is replaced in each of the two cases, and what the new
+boundary and new list are. Use the triangle from Example~\ref{ex:tri} if a small
+extension fits there.}
+
+\subsection{Boundary split}
+
+\begin{definition}[Boundary split]
+A move with endpoints $x,y$ is a \emph{boundary split} if both lie on $\bd\asp$.
+The new path $p$ from $x$ to $y$ cuts the closed path $\bd\asp$ into two arcs, and
+each arc together with $p$ (or its reverse) is the boundary of a new space,
+$\asp_1$ and $\asp_2$.
+\end{definition}
+
+A split changes the hashmap by more than a single replacement. The old entry for
+$\asp$ is removed and two new entries are inserted, such that the inclusions of
+the two new spaces add up to the original:
+\[
+  \eps'(\asp_1)\;\uplus\;\eps'(\asp_2)\;=\;\eps(\asp),
+\]
+a partition of $\eps(\asp)$.
+
+This is not trivial, because the meaning of $\eps$ depends on the tag:
+\begin{itemize}
+  \item If $\asp$ is $\Inner$, $\eps(\asp)=\Hm(\asp)$ is stored, so the entry
+        itself is split. Each included root must be assigned to $\asp_1$ or to
+        $\asp_2$.
+  \item If $\asp$ is $\Root$, nothing is stored under $\asp$. Its $\eps$ is the
+        derived sibling list $\Hm(P)\setminus\{\asp\}$, so the change appears in the
+        parent's entry $\Hm(P)$ and the derived values of the two new spaces must
+        again add up correctly.
+\end{itemize}
+
+\begin{openq}
+Is the partition determined by the move and the rotation structure alone, or is
+it an extra decision that the move must carry? A root with no connection to the
+boundary could lie on either side of $p$. Also open: which tags do $\asp_1$ and
+$\asp_2$ receive in each of the two cases above.
+\end{openq}
+
+\begin{conjecture}[Splits preserve well-formedness]
+If the $\eps$-map is well formed before a boundary split, then it is well formed
+afterwards: every root still has exactly one parent, and the sibling lemmas still
+hold.
+\end{conjecture}
+
+The new edge also needs a canonical dart, and $\sg$ changes at both endpoints.
+Those updates belong to the section on transport.
+
+%% =====================================================================
+\section{State uniqueness and chirality specification}
+\emph{Stub.}
+
+\subsection{Boundary split-section and chirality correspondence}
+\subsubsection{Point spaces, Line spaces and chirality}
+\subsubsection{Needs: soundness and completeness-like theorems (future work)}
+
+%% =====================================================================
+\section{Transport and dynamic relations}
+\emph{Stub.}
+
+\subsection{Updating sigma and epsilonMap}
+\subsubsection{Dynamic relation}
+\subsection{Locality and relative agreement of maps}
+\subsection{Boundary computation with respect to updated sigma}
+
+%% =====================================================================
+\section{Conversion to diagram}
+Future work.
+
+%% =====================================================================
+\section*{Open decisions}
+\begin{itemize}
+  \item Rule for the canonical dart in each $\al$-pair.
+  \item Face keys: one canonical rotation, or any rotation up to equivalence.
+  \item Final name of the $\Root$ tag.
+\end{itemize}
+
+\section*{Changelog}
+\begin{itemize}
+  \item 2026-12-20: first draft; sections 1--4 written, the rest are headings only.
+\end{itemize}
+
+\end{document}
