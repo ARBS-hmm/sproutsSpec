@@ -4,7 +4,12 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
+\usepackage{amssymb}
+\usepackage{newunicodechar}
 
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{≡}{\ensuremath{\equiv}}
+\newunicodechar{₁}{\ensuremath{_1}}
 
 %% ---------- macros (notation lives here, change once) ----------
 \newcommand{\Dart}{D}                 % set of darts
@@ -125,65 +130,140 @@ There are two $\ph$-orbits, $(a\,b\,c)$ and $(a'\,c'\,b')$, the two sides of the
 \end{center}
 
 %% =====================================================================
-\section{Path predicate and adjacency conditions}
+\section{Paths, boundaries and abstract spaces}
 
 Boundaries of spaces are represented by paths, as a dependent structure: the
-well-formedness of a boundary is part of its type, not a separate check.
+well-formedness of a boundary is part of its type, not a separate check. A space
+is built in three layers: a \emph{path} says the edges join up end to end, a
+\emph{section} says they follow one another under $r$, and a \emph{space} closes
+the section into a loop.
 
-\begin{definition}[Adjacency]
-Darts $d,e$ are \emph{adjacent}, written $d\to e$, when $\head(d)=\tail(e)$.
+\subsection{Adjacency and paths}
+
+\begin{definition}[Vertex adjacency]
+Darts $d,e$ are \emph{vertex-adjacent} when $\head(d)=\tail(e)$.
 \end{definition}
 
 \begin{definition}[Path]
-A path of length $n$ is a sequence of darts $d_1,\dots,d_n$ with $d_i\to d_{i+1}$
-for all $i<n$. It is \emph{closed} if moreover $d_n\to d_1$.
+A path of length $n$ is a sequence of darts $d_1,\dots,d_n$ in which each $d_i$
+is vertex-adjacent to $d_{i+1}$. It is \emph{closed} if it starts and ends at the
+same vertex.
 \end{definition}
 
-By the computation in the previous section, $d\to\ph(d)$ for every $d$, so
-each $\ph$-orbit is a closed path.
+Paths are indexed by start vertex, end vertex and length. The shared vertex
+\texttt{y} in \texttt{cons} is what enforces vertex adjacency.
 
-\todo{State the path type as an indexed family (indexed by start vertex, end
-vertex and length), matching the form used in the formal development.}
+\begin{verbatim}
+data path : (head curr : Vertex) -> (len : ℕ) -> Set where
+  nil  : (x : Vertex) -> path x x 0
+  cons : forall {x y z n} ->
+    (e : Edge x y) -> path y z n ->
+    path x z (suc n)
+\end{verbatim}
 
-%% =====================================================================
-\section{Abstract spaces}
+\begin{definition}[Adjacency]
+For a map $r$ on darts, $d$ is \emph{adjacent} to $e$, written $d\to_r e$, when
+$r(d)=e$.
+\end{definition}
+
+The predicate \texttt{section r} holds of a path when every consecutive pair of
+its darts is adjacent in this sense.
+
+\begin{verbatim}
+data section (r : dart -> dart) :
+  (head tail : Vertex) ->
+  (len : ℕ) -> path head tail len -> Set where
+  point : forall x -> section r x x 0 (nil x)
+  step : forall {x y} -> (e : Edge x y) ->
+    section r x y 1 (cons e (nil y))
+  cons : forall {x y z w n}
+         {e1 : Edge x y} {e0 : Edge y z} {rest : path z w n} ->
+    r (mkDart e1) ≡ mkDart e0 ->
+    section r y w (suc n) (cons e0 rest) ->
+    section r x w (suc (suc n)) (cons e1 (cons e0 rest))
+\end{verbatim}
+
+By the computation in the previous section, $d$ is vertex-adjacent to $\ph(d)$
+for every $d$, so each $\ph$-orbit is a closed path satisfying
+\texttt{section}~$\ph$.
 
 \subsection{Regions and classification}
+
 \begin{definition}[Space]
 A \emph{space} is a closed path whose darts, in order, form one orbit of $\ph$.
 Equivalently, a space is a face of the rotation structure. (These are called
 \emph{regions} in the literature.)
 \end{definition}
 
-Note that a space is a \emph{cyclic} sequence: $(a\,b\,c)$, $(b\,c\,a)$ and
-$(c\,a\,b)$ are the same face. This matters in the $\eps$-map section.
+In the code, \texttt{adj} checks every consecutive pair and \texttt{cycle} checks
+the wrap-around from the last dart to the first.
+
+\begin{verbatim}
+record space (r : dart -> dart) (m : orientation)
+  {bp : Vertex} {len : ℕ}
+  (del : path bp bp (suc len)) : Set where
+  constructor mkSpace
+  field
+    adj   : section r bp bp (suc len) del
+    cycle : r (lastDart del) ≡ firstDart del
+\end{verbatim}
+
+\todo{\texttt{adj} and \texttt{cycle} also accept a path that goes round the same
+orbit more than once. Require the darts to be distinct.}
 
 Spaces are classified as $\Inner$ or $\Root$. The meaning of the two tags is
 given with the $\eps$-map; at this level it is only a tag on a space.
 
+\subsection{Rotating the boundary}
+
+A space is a \emph{cyclic} sequence: $(a\,b\,c)$, $(b\,c\,a)$ and $(c\,a\,b)$
+are the same face. This matters in the $\eps$-map section. The type
+\texttt{rotate} relates two presentations of a boundary that differ by $k$
+moves of the first dart to the end. Starting from $(a\,b\,c)$, $k=0$ gives
+$(a\,b\,c)$, $k=1$ gives $(b\,c\,a)$ and $k=2$ gives $(c\,a\,b)$.
+
+\begin{verbatim}
+data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
+  Fin (suc idx) ->
+  space r m {bp1} {idx} del1 ->
+  space r m {bp2} {idx} del2 ->
+  Set where
+
+  self : forall {r m bp del} {s : space r m {bp} {idx} del} ->
+    rotate idx zero s s
+  rebase : forall {r m bp1 bp2 bp3 del1 p2 e} {k : Fin idx}
+           {s1 : space r m {bp1} {idx} del1}
+           {s2 : space r m {bp2} {idx} (cons e p2)}
+           {s3 : space r m {bp3} {idx} (pathSnoc p2 e)} ->
+           (e  : Edge bp2 bp3) ->
+           (p2 : path bp3 bp2 idx) ->
+    rotate idx (inject₁ k) s1 s2 ->
+    rotate idx (suc k)     s1 s3
+\end{verbatim}
+
 \subsection{Asymmetry required for the drawing}
-On a sphere there is no intrinsic inside or outside. In Example~\ref{ex:tri}, nothing
-distinguishes $(a\,b\,c)$ from $(a'\,c'\,b')$. A drawing needs this symmetry broken,
-and the choice also fixes a reflection (chirality), since the other choice gives the
-mirror image of the same map.
+On a sphere there is no intrinsic inside or outside. In Example~\ref{ex:tri},
+nothing distinguishes $(a\,b\,c)$ from $(a'\,c'\,b')$. A drawing needs this
+symmetry broken, and the choice also fixes a reflection (chirality), since the
+other choice gives the mirror image of the same map.
 
 \subsubsection{Rooting}
 \emph{Rooting} chooses which of the two faces of a loop is the one seen from
 outside the loop. Tagging the outside face $\Root$ and the inside face $\Inner$
-fixes the drawing. In Example~\ref{ex:tri}, one choice tags $(a\,b\,c)$ as $\Inner$
-and $(a'\,c'\,b')$ as $\Root$; the other choice gives the mirror drawing.
+fixes the drawing. In Example~\ref{ex:tri}, one choice tags $(a\,b\,c)$ as
+$\Inner$ and $(a'\,c'\,b')$ as $\Root$; the other choice gives the mirror drawing.
 
 \begin{decision}
 \textbf{Naming.} The tag $\Root$ may be renamed (formerly ``outer''). It must not
-be confused with the verb \emph{rooting}, and not every $\Root$-tagged space is the
-fundamental space.
+be confused with the verb \emph{rooting}, and not every $\Root$-tagged space is
+the fundamental space.
 \end{decision}
 
 \subsubsection{Fundamental space}
 There is a distinguished space $\sz$, the \emph{fundamental space}, which is the
-free space containing the whole drawing. It is $\Inner$ by definition. Its boundary
-is a special abstract object $\inftybd$ with no elements (like a point at infinity),
-so $\sz$ is not an orbit of $\ph$ in the usual sense.
+free space containing the whole drawing. It is $\Inner$ by definition. Its
+boundary is a special abstract object $\inftybd$ with no elements (like a point at
+infinity), so $\sz$ is not an orbit of $\ph$ in the usual sense.
 
 %% =====================================================================
 \section{epsilonMap over a hashmap}

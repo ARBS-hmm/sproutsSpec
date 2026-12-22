@@ -62,10 +62,10 @@ data cyclicTransform : ∀ {len} {x y xs ys del1 del2} → Fin len
        → cyclicTransform zero c c
 
   rebase : ∀ {k x y y' xs es m del1 del2 del3}
-         → {p : path x x (suc k) xs}
          → {e : Edge y' y}
-         → {p' : path y y' k es}
+         → {p : path x x (suc k) xs}
          → {c : chain p del1}
+         → {p' : path y y' k es}
          → {sc : chain (cons e p') del2}
          → {ssc : chain (pathSnoc p' e) del3}
          → cyclicTransform (inject₁ m) c sc

@@ -12,27 +12,15 @@ open import Data.List.Relation.Unary.Any using (here; there)
 open import Data.Fin using (Fin; zero; suc; inject₁)
 open import Data.Vec using (Vec; []; _∷_; _++_; map; init)
 open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym;subst;cong)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst; cong)
 open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Relation.Nullary.Negation using (¬_)
-open import Data.Nat using (ℕ ; zero ; suc ; _+_)
-open import Relation.Binary.PropositionalEquality using (_≡_)
 
 data path : (head curr : Vertex) -> (len : ℕ) -> Set where
   nil  : (x : Vertex) -> path x x 0
   cons : forall {x y z n} ->
     (e : Edge x y) -> path y z n ->
     path x z (suc n)
-
-pathAppend : forall {x y z m n} -> path x y m -> path y z n -> 
-  path x z (m + n)
-pathAppend (nil x)     p2 = p2
-pathAppend (cons e p1) p2 = cons e (pathAppend p1 p2)
-
-pathSnoc : forall {x y z k} -> path x y k -> (e : Edge y z)
-         -> path x z (suc k)
-pathSnoc (nil x)     e = cons e (nil _)
-pathSnoc (cons e' p) e = cons e' (pathSnoc p e)
 
 data section (r : dart -> dart) :
   (head tail : Vertex) ->
@@ -44,6 +32,16 @@ data section (r : dart -> dart) :
     r (mkDart e1) ≡ mkDart e0 ->
     section r y w (suc n) (cons e0 rest) ->
     section r x w (suc (suc n)) (cons e1 (cons e0 rest))
+
+pathAppend : forall {x y z m n} -> path x y m -> path y z n -> 
+  path x z (m + n)
+pathAppend (nil x)     p2 = p2
+pathAppend (cons e p1) p2 = cons e (pathAppend p1 p2)
+
+pathSnoc : forall {x y z k} -> path x y k -> (e : Edge y z)
+         -> path x z (suc k)
+pathSnoc (nil x)     e = cons e (nil _)
+pathSnoc (cons e' p) e = cons e' (pathSnoc p e)
 
 data orientation : Set where
   root  : orientation
