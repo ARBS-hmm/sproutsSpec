@@ -49,11 +49,19 @@ data orientation : Set where
   root  : orientation
   inner : orientation
 
+lastDart : forall {x y n} -> path x y (suc n) -> dart
+lastDart (cons e (nil _))         = mkDart e
+lastDart (cons _ (cons e' p'))    = lastDart (cons e' p')
+
+firstDart : forall {x y n} -> path x y (suc n) -> dart
+firstDart (cons e _) = mkDart e
+
 record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
   (del : path bp bp (suc len)) : Set where
   constructor mkSpace
   field
     adj   : section r bp bp (suc len) del
+    cycle : r (lastDart del) ≡ firstDart del
 
 data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
   Fin (suc idx) ->
@@ -72,5 +80,3 @@ data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
     rotate idx (inject₁ k) s1 s2 ->
     rotate idx (suc k)     s1 s3
 
-  --rebase : forall {} -> 
-    --rotate k s1 (mkSpace x del adj) -> rotate (mkSpace )
