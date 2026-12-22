@@ -111,3 +111,20 @@ data SubSection {r m bp n del} (s : space r m {bp} {n} del)
     pathCycle del del' j ->
     Prefix rho del' ->
     SubSection s rho
+
+data Concat : forall {x y z a b c} ->
+  path x y a -> path y z b -> path x z c -> Set where
+  cnil  : forall {y z b} {q : path y z b} ->
+    Concat (nil y) q q
+  ccons : forall {x v y z a b c} {e : Edge x v}
+            {p : path v y a} {q : path y z b} {w : path v z c} ->
+    Concat p q w ->
+    Concat (cons e p) q (cons e w)
+
+data Split {r m bp n del} (s : space r m {bp} {n} del)
+  {x y a b} (p : path x y a) (q : path y x b) : Set where
+  split : forall {j} {del' : path x x (suc n)} ->
+    pathCycle del del' j ->
+    Concat p q del' ->
+    Split s p q
+
