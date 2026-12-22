@@ -15,6 +15,7 @@ open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst; cong)
 open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Relation.Nullary.Negation using (¬_)
+open import Data.Vec.Relation.Unary.Unique.Propositional using (Unique)
 
 data path : (head curr : Vertex) -> (len : ℕ) -> Set where
   nil  : (x : Vertex) -> path x x 0
@@ -54,12 +55,17 @@ lastDart (cons _ (cons e' p'))    = lastDart (cons e' p')
 firstDart : forall {x y n} -> path x y (suc n) -> dart
 firstDart (cons e _) = mkDart e
 
+darts : forall {x y n} -> path x y n -> Vec dart n
+darts (nil _)    = []
+darts (cons e p) = mkDart e ∷ darts p
+
 record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
   (del : path bp bp (suc len)) : Set where
   constructor mkSpace
   field
     adj   : section r bp bp (suc len) del
     cycle : r (lastDart del) ≡ firstDart del
+    once : Unique (darts del)
 
 data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
   Fin (suc idx) ->
