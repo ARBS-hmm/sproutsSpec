@@ -34,6 +34,7 @@ data section (r : dart -> dart) :
     section r y w (suc n) (cons e0 rest) ->
     section r x w (suc (suc n)) (cons e1 (cons e0 rest))
 
+
 pathAppend : forall {x y z m n} -> path x y m -> path y z n -> 
   path x z (m + n)
 pathAppend (nil x)     p2 = p2
@@ -43,6 +44,13 @@ pathSnoc : forall {x y z k} -> path x y k -> (e : Edge y z)
          -> path x z (suc k)
 pathSnoc (nil x)     e = cons e (nil _)
 pathSnoc (cons e' p) e = cons e' (pathSnoc p e)
+
+data pathCycle {x n} (p : path x x (suc n)) :
+  forall {y} -> path y y (suc n) -> ℕ -> Set where
+  rzero : pathCycle p p 0
+  rsuc  : forall {y z k} {e : Edge y z} {q : path z y n} ->
+    pathCycle p (cons e q) k ->
+    pathCycle p (pathSnoc q e) (suc k)
 
 data orientation : Set where
   root  : orientation
@@ -84,3 +92,22 @@ data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
     rotate idx (inject₁ k) s1 s2 ->
     rotate idx (suc k)     s1 s3
 
+data Prefix : forall {x y z k n} -> path x y k -> path x z n -> Set where
+  pnil  : forall {x z n} {q : path x z n} -> Prefix (nil x) q
+  pcons : forall {x w y z k n} {e : Edge x w}
+            {p : path w y k} {q : path w z n} ->
+    Prefix p q -> Prefix (cons e p) (cons e q)
+
+data Infix : forall {x y u v k n} -> path x y k -> path u v n -> Set where
+  here  : forall {x y z k n} {p : path x y k} {q : path x z n} ->
+    Prefix p q -> Infix p q
+  there : forall {x y u w v k n} {p : path x y k}
+            {e : Edge u w} {q : path w v n} ->
+    Infix p q -> Infix p (cons e q)
+
+data SubSection {r m bp n del} (s : space r m {bp} {n} del)
+  {x y k} (rho : path x y k) : Set where
+  sub : forall {j} {del' : path x x (suc n)} ->
+    pathCycle del del' j ->
+    Prefix rho del' ->
+    SubSection s rho

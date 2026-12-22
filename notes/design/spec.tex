@@ -206,6 +206,7 @@ record space (r : dart -> dart) (m : orientation)
   field
     adj   : section r bp bp (suc len) del
     cycle : r (lastDart del) ≡ firstDart del
+    once : Unique (darts del)
 \end{verbatim}
 
 \todo{\texttt{adj} and \texttt{cycle} also accept a path that goes round the same
