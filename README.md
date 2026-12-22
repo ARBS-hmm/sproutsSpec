@@ -1,6 +1,6 @@
 A research notebook on sprouts and combinatorial graphs , with an Agda formalization.
 
-- `notes/theory/` — theory notes (PDF included)
+- `notes/theory/` and `notes/design` — theory notes (PDF included)
 - `src/`, `cases/` — Agda development
 - `tools/` — helper scripts
 
