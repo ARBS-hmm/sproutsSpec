@@ -1,7 +1,6 @@
 module space where
 
 open import core
-open import split
 open import Data.Bool using (Bool; true; false)
 open import Relation.Nullary using (Dec; yes; no)
 open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
@@ -16,72 +15,62 @@ open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym;subst;cong)
 open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Relation.Nullary.Negation using (¬_)
-open import Data.List.Relation.Binary.Permutation.Propositional
+open import Data.Nat using (ℕ ; zero ; suc ; _+_)
+open import Relation.Binary.PropositionalEquality using (_≡_)
 
-data SpaceTy : Set where
-  point  : SpaceTy
-  atomic : SpaceTy
-  joint  : SpaceTy
+data path : (head curr : Vertex) -> (len : ℕ) -> Set where
+  nil  : (x : Vertex) -> path x x 0
+  cons : forall {x y z n} ->
+    (e : Edge x y) -> path y z n ->
+    path x z (suc n)
 
-mutual
-  record Child : Set where
-    inductive
-    field
-      y    : Vertex
-      n    : ℕ
-      peri : Vec dart (suc n)
-      bdry : path y y (suc n) peri
-      ty   : SpaceTy
-      sp   : Space ty bdry
+pathAppend : forall {x y z m n} -> path x y m -> path y z n -> 
+  path x z (m + n)
+pathAppend (nil x)     p2 = p2
+pathAppend (cons e p1) p2 = cons e (pathAppend p1 p2)
 
-  data Space : ∀ {x n peri} → SpaceTy → path x x n peri → Set where
-    pointSpace : ∀ {x} → Space point (nil x)
-    atomSpace  : ∀ {x n peri} (del : path x x n peri)
-               → List Child → Space atomic del
-{--    _+_via_ : (s1 : Space del1) -> Space del2 -> alpha -> 
-	Space (del1 at x ++ alpha ++ del2 at y ++ alpha inv) 
-      _*_via_ : (s1 : Space del1) -> Space del2 -> alpha -> 
-	Space (glue del1 to del2 along alpha seam)
+pathSnoc : forall {x y z k} -> path x y k -> (e : Edge y z)
+         -> path x z (suc k)
+pathSnoc (nil x)     e = cons e (nil _)
+pathSnoc (cons e' p) e = cons e' (pathSnoc p e)
 
---}
-{--data Space : ∀ {x n peri} → path x x n peri → Set where
-  s0      : ∀ {x}
-          → List (Σ Vertex (λ y → Σ ℕ (λ n → Σ (Vec dart n) (λ peri →
-              Σ (path y y n peri) Space))))
-          → Space (nil x)
-  pointSp : (v : Vertex) → Space (nil v)
-  join    : ∀ {x n peri} → (del : path x x (suc n) peri)
-          → List (Σ Vertex (λ y → Σ ℕ (λ n → Σ (Vec dart n) (λ peri →
-              Σ (path y y n peri) Space))))
-          → Space del
+data section (r : dart -> dart) :
+  (head tail : Vertex) ->
+  (len : ℕ) -> path head tail len -> Set where
+  point : forall x -> section r x x 0 (nil x)
+  step : forall {x y} -> (e : Edge x y) -> section r x y 1 (cons e (nil y))
+  cons : forall {x y z w n}
+         {e1 : Edge x y} {e0 : Edge y z} {rest : path z w n} ->
+    r (mkDart e1) ≡ mkDart e0 ->
+    section r y w (suc n) (cons e0 rest) ->
+    section r x w (suc (suc n)) (cons e1 (cons e0 rest))
 
--- same type as the lists above, just named
-esp : Set
-esp = Σ Vertex (λ y → Σ ℕ (λ n → Σ (Vec dart n) (λ peri →
-          Σ (path y y n peri) Space)))
-del : Set
-del = Σ Vertex (λ x → Σ ℕ (λ n → Σ (Vec dart (suc n)) (λ peri →
-        path x x (suc n) peri)))
+data orientation : Set where
+  root  : orientation
+  inner : orientation
 
-data sG : del -> esp -> esp -> Set where
---  _prod_via_ : (alpha : path ...) -> 
---  alpha in del1 and del2 but not in del 
---  -> s1 prod s2 via alpha
--- _sum_via_ : (alpha : path x y) 
--- x in del1 y in del2 
--- alpha not in del1 and del2 but in del
--- -> s1 sum s2 via alpha
---  _nest_via_ : (alpha : path ...) -> 
---  alpha not in any of del del1 del2
+record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
+  (del : path bp bp (suc len)) : Set where
+  constructor mkSpace
+  field
+    adj   : section r bp bp (suc len) del
 
-data Move : List esp → List esp → Set where
-  into : ∀ {x n} {peri : Vec dart (suc n)} {del : path x x (suc n) peri}
-           {old moved rest xs : List esp}
--- force moved and choose move -> force ++ chose 
--- only when s and t are in same del
-       → xs ↭ ((x , suc n , peri , del , join del old) ∷ (moved Data.List.++ rest))
-       → Move xs ((x , suc n , peri , del , join del (old Data.List.++ moved)) ∷ rest)
+data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
+  Fin (suc idx) ->
+  space r m {bp1} {idx} del1 ->
+  space r m {bp2} {idx} del2 ->
+  Set where
 
-data transform : del -> esp -> esp -> Set where
+  self : forall {r m bp del} {s : space r m {bp} {idx} del} ->
+    rotate idx zero s s
+  rebase : forall {r m bp1 bp2 bp3 del1 p2 e} {k : Fin idx}
+           {s1 : space r m {bp1} {idx} del1}
+           {s2 : space r m {bp2} {idx} (cons e p2)}
+           {s3 : space r m {bp3} {idx} (pathSnoc p2 e)} ->
+           (e  : Edge bp2 bp3) ->
+           (p2 : path bp3 bp2 idx) ->
+    rotate idx (inject₁ k) s1 s2 ->
+    rotate idx (suc k)     s1 s3
 
---}
+  --rebase : forall {} -> 
+    --rotate k s1 (mkSpace x del adj) -> rotate (mkSpace )
