@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org) (preloaded format=pdflatex 1980.1.1)  22 DEC 2026 17:11
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org) (preloaded format=pdflatex 1980.1.1)  27 DEC 2026 15:33
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -541,28 +541,55 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 50.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
-{/nix/store/4lzmv0f9fbcbri530ijjcm5pd34msdk1-texlive-combined-2025/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2] [3] [4] [5] [6{/nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [7] (./spec.aux)
+{/nix/store/4lzmv0f9fbcbri530ijjcm5pd34msdk1-texlive-combined-2025/share/texmf-var/fonts/map/pdftex/updmap/pdftex.map}] [2] [3] [4] [5] [6{/nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
+
+./spec.tex:490: LaTeX Error: Environment proposition undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.490 \begin{proposition}
+                         
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+
+./spec.tex:492: LaTeX Error: \begin{document} ended by \end{proposition}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.492 \end{proposition}
+                       
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+[7] [8] (./spec.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `spec.out' has not changed.
-(rerunfilecheck)             Checksum: 170DB3A0BFC6AC627069208974EACC91;6313.
+(rerunfilecheck)             Checksum: 8F670998E456D8F1C9AEFBF9906D1B7E;6642.
  ) 
 Here is how much of TeX's memory you used:
- 20959 strings out of 468657
- 396904 string characters out of 5427000
- 779059 words of memory out of 5000000
- 49302 multiletter control sequences out of 15000+600000
+ 20973 strings out of 468657
+ 397165 string characters out of 5427000
+ 779062 words of memory out of 5000000
+ 49311 multiletter control sequences out of 15000+600000
  640139 words of font info for 88 fonts, out of 8000000 for 9000
  430 hyphenation exceptions out of 8191
  102i,14n,107p,541b,725s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmr10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmr12.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmr17.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmr8.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmss10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmti10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></nix/store/rc3whxwmd41p82b6734wcqx6ladkwimr-texlive-combined-2025-texmfdist/fonts/type1/public/c
 m-super/sfrm1095.pfb>
-Output written on spec.pdf (7 pages, 225123 bytes).
+Output written on spec.pdf (8 pages, 230780 bytes).
 PDF statistics:
- 287 PDF objects out of 1000 (max. 8388607)
- 241 compressed objects within 3 object streams
- 59 named destinations out of 1000 (max. 500000)
- 253 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 302 PDF objects out of 1000 (max. 8388607)
+ 255 compressed objects within 3 object streams
+ 64 named destinations out of 1000 (max. 500000)
+ 269 words of extra memory for PDF output out of 10000 (max. 10000000)
 

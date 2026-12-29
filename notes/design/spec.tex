@@ -459,6 +459,57 @@ Those updates belong to the section on transport.
 \subsection{Boundary computation with respect to updated sigma}
 
 %% =====================================================================
+\section{Nimbers and move classes}
+% Assumes amsmath, amsthm and environments `lemma' and `proposition'.
+
+The nimber of a state $s$ is the minimum excluded value of the nimbers of its options:
+\[
+  \mathcal{G}(s) = \operatorname{mex}\{\, \mathcal{G}(s') \mid s \to s' \,\}.
+\]
+The player to move loses (under perfect play) exactly when $\mathcal{G}(s) = 0$.
+
+\begin{lemma}[Uniform parity]
+Suppose every complete line of play from $s$ has length congruent to $p \pmod 2$.
+Then $\mathcal{G}(s) = p$, where $p \in \{0,1\}$.
+\end{lemma}
+
+\begin{proof}
+By induction on the game tree. A terminal state has length $0$ and nimber $0$.
+Otherwise, every complete line from every option $s'$ has parity $1-p$, so by
+induction $\mathcal{G}(s') = 1-p$. Hence
+$\mathcal{G}(s) = \operatorname{mex}\{1-p\} = p$.
+\end{proof}
+
+\subsection{External extensions}
+
+Let $asp$ be a space with $c \geq 1$ children, each having at least one life.
+An \emph{external extension} joins a vertex $x \in \delta_1$ to a vertex
+$y \in \delta_2$, where $\delta_1$ and $\delta_2$ are boundaries of two distinct
+children of $asp$. Consider the restricted game in which these are the only moves.
+
+\begin{proposition}
+In the restricted game, $\mathcal{G}(asp) = (c-1) \bmod 2$.
+\end{proposition}
+
+\begin{proof}
+A move merges two children, so $c$ decreases by one. If the two children have
+$a$ and $b$ lives, the merged child has $(a-1) + (b-1) + 1 = a+b-1 \geq 1$
+lives. Thus a move exists whenever $c \geq 2$, and none exists when $c = 1$.
+Every complete line therefore has length exactly $c-1$, and the uniform parity
+lemma applies.
+\end{proof}
+
+Consequently, each external extension changes the nimber by $1 \pmod 2$:
+\[
+  \mathcal{G}(s') \equiv \mathcal{G}(s) + 1 \pmod 2 .
+\]
+
+\paragraph{Scope.} This holds only in the restricted game. When internal
+extensions or boundary splits are also available, the number of remaining moves
+need not be fixed, and the formula does not follow. The effect of these two move
+classes on $\mathcal{G}$ remains open in this note.
+  
+%% =====================================================================
 \section{Conversion to diagram}
 Future work.
 

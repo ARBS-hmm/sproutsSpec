@@ -119,4 +119,6 @@ sigma (cons center (r3 e₁ e₂ e₃) rs) d
 ... | no  _ | no  _ | yes _ = mkDart e₁
 ... | no  _ | no  _ | no  _ = sigma rs d
 
-
+alpha : dart -> dart
+alpha (mkDart (inv x)) = mkDart x
+alpha (mkDart x) = mkDart (inv x)

@@ -1,6 +1,7 @@
 module space where
 
 open import core
+open import Data.Maybe
 open import Data.Bool using (Bool; true; false)
 open import Relation.Nullary using (Dec; yes; no)
 open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
@@ -16,6 +17,13 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst
 open import Relation.Nullary.Decidable using (⌊_⌋)
 open import Relation.Nullary.Negation using (¬_)
 open import Data.Vec.Relation.Unary.Unique.Propositional using (Unique)
+open import Data.Vec.Relation.Unary.Unique.Propositional using (Unique)
+open import Data.Vec.Relation.Unary.AllPairs using ([]; _∷_)
+open import Data.Vec.Membership.DecPropositional using (_∈?_)
+
+open import Data.Vec.Relation.Unary.AllPairs using ([]; _∷_; allPairs?)
+open import Relation.Nullary.Decidable using (¬?)
+
 
 data path : (head curr : Vertex) -> (len : ℕ) -> Set where
   nil  : (x : Vertex) -> path x x 0
@@ -44,6 +52,11 @@ pathSnoc : forall {x y z k} -> path x y k -> (e : Edge y z)
          -> path x z (suc k)
 pathSnoc (nil x)     e = cons e (nil _)
 pathSnoc (cons e' p) e = cons e' (pathSnoc p e)
+
+pathRev : forall {x y n} -> path x y n -> path y x n
+pathRev (nil x)    = nil x
+pathRev (cons (inv e) p) = pathSnoc (pathRev p) e
+pathRev (cons e p) = pathSnoc (pathRev p) (inv e)
 
 data pathCycle {x n} (p : path x x (suc n)) :
   forall {y} -> path y y (suc n) -> ℕ -> Set where
@@ -74,6 +87,27 @@ record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
     adj   : section r bp bp (suc len) del
     cycle : r (lastDart del) ≡ firstDart del
     once : Unique (darts del)
+
+decideSection : ∀ {x y n} (r : dart → dart) (p : path x y n) →
+  Dec (section r x y n p)
+decideSection r (nil x)          = yes (point x)
+decideSection r (cons e (nil y)) = yes (step e)
+decideSection r (cons e1 (cons e0 rest))
+  with r (mkDart e1) dartEq mkDart e0 | decideSection r (cons e0 rest)
+... | yes q | yes s = yes (cons q s)
+... | no ¬q | _     = no (λ { (cons q _) → ¬q q })
+... | _     | no ¬s = no (λ { (cons _ s) → ¬s s })
+
+decideCycle : ∀ {x n} (r : dart → dart) (p : path x x (suc n)) →
+  Dec (r (lastDart p) ≡ firstDart p)
+decideCycle r p = r (lastDart p) dartEq firstDart p
+
+decideUnique : ∀ {n} (xs : Vec dart n) → Dec (Unique xs)
+decideUnique = allPairs? (λ a b → ¬? (a dartEq b))
+
+decideOneLoop : ∀ {x n} (p : path x x (suc n)) →
+  Dec (Unique (darts p))
+decideOneLoop p = decideUnique (darts p)
 
 data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
   Fin (suc idx) ->

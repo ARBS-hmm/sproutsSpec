@@ -1,7 +1,6 @@
 module arcs where
 
 open import core
-open import paths
 open import Data.Bool using (Bool; true; false)
 open import Relation.Nullary using (Dec; yes; no)
 open import Data.Nat using (ℕ; zero; suc; _≟_; _+_)
@@ -51,14 +50,14 @@ e43 = inv (mkEdge v3 v4)
 e24 : Edge v2 v4
 e24 = mkEdge v2 v4
 
-a1 : arc v3 v2 graphRot (cons e32 (nil v2)) (mkDart e32) (mkDart e32)
-a1 = root e32
+--a1 : arc v3 v2 graphRot (cons e32 (nil v2)) (mkDart e32) (mkDart e32)
+--a1 = root e32
 
-a2 : arc v4 v2 graphRot (cons e43 (cons e32 (nil v2))) (mkDart e43) (mkDart e32)
-a2 = step e43 (cons e32 (nil v2)) {{λ ()}} refl a1
+--a2 : arc v4 v2 graphRot (cons e43 (cons e32 (nil v2))) (mkDart e43) (mkDart e32)
+--a2 = step e43 (cons e32 (nil v2)) {{λ ()}} refl a1
 
-a3 : arc v2 v2 graphRot (cons e24 (cons e43 (cons e32 (nil v2)))) (mkDart e24) (mkDart e32)
-a3 = step e24 (cons e43 (cons e32 (nil v2))) {{(λ ())}} refl a2
+--a3 : arc v2 v2 graphRot (cons e24 (cons e43 (cons e32 (nil v2)))) (mkDart e24) (mkDart e32)
+--a3 = step e24 (cons e43 (cons e32 (nil v2))) {{(λ ())}} refl a2
 
 
 extendedG : rotMap 9
@@ -74,7 +73,7 @@ extendedG =
   (cons v8 (r1 (inv (mkEdge v0 v8)) {dualD})
   nil))))))))
 
-transport : ∀ {x y k head rt} {ds : Vec dart k} {p : path x y k ds}
+{--transport : ∀ {x y k head rt} {ds : Vec dart k} {p : path x y k ds}
   → All (λ d → sigma graphRot (alpha d) ≡ sigma extendedG (alpha d)) ds
   → arc x y graphRot p head rt
   → arc x y extendedG p head rt
@@ -84,3 +83,4 @@ transport (same ∷ rest) (step new rho ⦃ ne ⦄ turn a) =
 
 a3' : arc v2 v2 extendedG _ (mkDart e24) (mkDart e32)
 a3' = transport (refl ∷ refl ∷ refl ∷ []) a3
+--}
