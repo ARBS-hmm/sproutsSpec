@@ -1,0 +1,33 @@
+constructors and inversion
+constructor ordering and cannonical construction
+constraint interfaces
+  -> constructible and solvable constraints
+  -> invertibility
+  index (construction, eval) for inversion and extraction
+    *(useful?)
+
+pattern match refinement
+  -> Sets and type wrappers
+    -> refinement constraints on inputs
+  (useful?)
+  with chains
+
+traversal and focus in zippers
+traversal in index (useful?)
+
+All and Any
+index heirarchy
+encoding a construction with one parameter fixed
+interface required
+hmm : path with all state 1 chain for states 1 2 3 system
+how does refinement and inversion work here
+All and Any -> non linear
+  -> state machines and index heirarchy
+
+shapes and schemes
+(hmm) ornamental behaviour or interface
+proof lifting
+determinable constraints and fixed schemes
+(hmm) functorial proofs
+  -> section over paths,
+hmm: applicatives and monad interfaces

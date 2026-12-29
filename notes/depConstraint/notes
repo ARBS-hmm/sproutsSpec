@@ -1,0 +1,57 @@
+encodes continuity:
+data path : (head curr : Vertex) -> (len : ℕ) -> Set where
+  nil  : (x : Vertex) -> path x x 0
+  cons : forall {x y z n} ->
+    (e : Edge x y) -> path y z n ->
+    path x z (suc n)
+
+observations
+1. we see that x and y are linked via access in a index
+2. wrappers over some indices can reference other indices
+3. a wrapper can be used to lift something to type level
+4. invertible indices can be used to reference or fix a type
+
+data section (r : dart -> dart) :
+  (head tail : Vertex) ->
+  (len : ℕ) -> path head tail len -> Set where
+  point : forall x -> section r x x 0 (nil x)
+  step : forall {x y} -> (e : Edge x y) -> section r x y 1 (cons e (nil y))
+  cons : forall {x y z w n}
+         {e1 : Edge x y} {e0 : Edge y z} {rest : path z w n} ->
+    r (mkDart e1) ≡ mkDart e0 ->
+    section r y w (suc n) (cons e0 rest) ->
+    section r x w (suc (suc n)) (cons e1 (cons e0 rest))
+
+constructor based application:
+  -> invertible 
+local constraints and nested patterns
+  : we matched on cons once and produced 2 cons
+  multiple application pattern for production of a shape
+
+constructor heirarchy:
+we can use labels and state transitions
+this specifies a cannonical construction form
+
+cons1 : type 1 -> type 2 
+cons2 : type 1 -> type 1 -> type 2
+cons3 : type 2 -> type 2 -> type 3
+
+this labelling ensures proper formation of something
+type 3 inverts to type 2 terms which rely on cons1
+
+encode initial constructions and a fixed order:
+point : forall x -> section r x x 0 (nil x)
+step : forall {x y} -> (e : Edge x y) -> section r x y 1 (cons e (nil y))
+
+sectionAppend : ∀ {r x y z m n}
+  {p : path x y (suc m)} {q : path y z (suc n)} →
+  section r x y (suc m) p →
+  r (lastDart p) ≡ firstDart q →
+  section r y z (suc n) q →
+  section r x z (suc m + suc n) (pathAppend p q)
+sectionAppend {q = cons _ _} (step e) j t = cons j t
+sectionAppend (cons c s)              j t = cons c (sectionAppend s j t)
+
+observations:
+=> section constraints easily map similiar to normal linear append
+q. what makes it well defined?
