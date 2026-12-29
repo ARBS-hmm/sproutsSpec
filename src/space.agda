@@ -54,9 +54,9 @@ pathSnoc (nil x)     e = cons e (nil _)
 pathSnoc (cons e' p) e = cons e' (pathSnoc p e)
 
 pathRev : forall {x y n} -> path x y n -> path y x n
-pathRev (nil x)    = nil x
-pathRev (cons (inv e) p) = pathSnoc (pathRev p) e
-pathRev (cons e p) = pathSnoc (pathRev p) (inv e)
+pathRev (nil x) = nil x
+pathRev (cons (fwd e u v) p) = pathSnoc (pathRev p) (bwd e u v)
+pathRev (cons (bwd e u v) p) = pathSnoc (pathRev p) (fwd e u v)
 
 data pathCycle {x n} (p : path x x (suc n)) :
   forall {y} -> path y y (suc n) -> ℕ -> Set where
@@ -108,6 +108,15 @@ decideUnique = allPairs? (λ a b → ¬? (a dartEq b))
 decideOneLoop : ∀ {x n} (p : path x x (suc n)) →
   Dec (Unique (darts p))
 decideOneLoop p = decideUnique (darts p)
+
+sectionAppend : ∀ {r x y z m n}
+  {p : path x y (suc m)} {q : path y z (suc n)} →
+  section r x y (suc m) p →
+  r (lastDart p) ≡ firstDart q →
+  section r y z (suc n) q →
+  section r x z (suc m + suc n) (pathAppend p q)
+sectionAppend {q = cons _ _} (step e) j t = cons j t
+sectionAppend (cons c s)              j t = cons c (sectionAppend s j t)
 
 data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
   Fin (suc idx) ->
