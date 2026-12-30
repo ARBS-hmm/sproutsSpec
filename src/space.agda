@@ -20,7 +20,6 @@ open import Data.Vec.Relation.Unary.Unique.Propositional using (Unique)
 open import Data.Vec.Relation.Unary.Unique.Propositional using (Unique)
 open import Data.Vec.Relation.Unary.AllPairs using ([]; _∷_)
 open import Data.Vec.Membership.DecPropositional using (_∈?_)
-
 open import Data.Vec.Relation.Unary.AllPairs using ([]; _∷_; allPairs?)
 open import Relation.Nullary.Decidable using (¬?)
 
@@ -80,14 +79,6 @@ darts : forall {x y n} -> path x y n -> Vec dart n
 darts (nil _)    = []
 darts (cons e p) = mkDart e ∷ darts p
 
-record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
-  (del : path bp bp (suc len)) : Set where
-  constructor mkSpace
-  field
-    adj   : section r bp bp (suc len) del
-    cycle : r (lastDart del) ≡ firstDart del
-    once : Unique (darts del)
-
 decideSection : ∀ {x y n} (r : dart → dart) (p : path x y n) →
   Dec (section r x y n p)
 decideSection r (nil x)          = yes (point x)
@@ -117,6 +108,27 @@ sectionAppend : ∀ {r x y z m n}
   section r x z (suc m + suc n) (pathAppend p q)
 sectionAppend {q = cons _ _} (step e) j t = cons j t
 sectionAppend (cons c s)              j t = cons c (sectionAppend s j t)
+
+record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
+  (del : path bp bp (suc len)) : Set where
+  constructor mkSpace
+  field
+    adj   : section r bp bp (suc len) del
+    cycle : r (lastDart del) ≡ firstDart del
+    once : Unique (darts del)
+
+parseSpace : (r : dart → dart) (m : orientation) {bp : Vertex} {len : ℕ}
+  (del : path bp bp (suc len)) → Maybe (space r m del)
+parseSpace r m del
+  with decideSection r del
+... | no nadj = nothing
+... | yes adj
+  with decideCycle r del
+... | no ncycle = nothing
+... | yes cycle
+  with decideOneLoop del
+... | no nonce = nothing
+... | yes once = just (mkSpace adj cycle once)
 
 data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
   Fin (suc idx) ->

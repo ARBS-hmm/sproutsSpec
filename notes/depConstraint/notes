@@ -55,3 +55,5 @@ sectionAppend (cons c s)              j t = cons c (sectionAppend s j t)
 observations:
 => section constraints easily map similiar to normal linear append
 q. what makes it well defined?
+
+

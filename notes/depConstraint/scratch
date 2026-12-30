@@ -18,16 +18,19 @@ traversal in index (useful?)
 All and Any
 index heirarchy
 encoding a construction with one parameter fixed
-interface required
+  required interface
 hmm : path with all state 1 chain for states 1 2 3 system
 how does refinement and inversion work here
 All and Any -> non linear
   -> state machines and index heirarchy
 
 shapes and schemes
-(hmm) ornamental behaviour or interface
-proof lifting
+  -> links to generic programming
+(hmm) ornamental behaviour or interfaces
 determinable constraints and fixed schemes
+proof lifting
 (hmm) functorial proofs
   -> section over paths,
+    -> uniform proofs
+    -> (hmm) : non uniformity and dependence
 hmm: applicatives and monad interfaces
