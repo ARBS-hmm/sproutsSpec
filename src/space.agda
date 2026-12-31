@@ -23,7 +23,6 @@ open import Data.Vec.Membership.DecPropositional using (_∈?_)
 open import Data.Vec.Relation.Unary.AllPairs using ([]; _∷_; allPairs?)
 open import Relation.Nullary.Decidable using (¬?)
 
-
 data path : (head curr : Vertex) -> (len : ℕ) -> Set where
   nil  : (x : Vertex) -> path x x 0
   cons : forall {x y z n} ->
@@ -63,10 +62,6 @@ data pathCycle {x n} (p : path x x (suc n)) :
   rsuc  : forall {y z k} {e : Edge y z} {q : path z y n} ->
     pathCycle p (cons e q) k ->
     pathCycle p (pathSnoc q e) (suc k)
-
-data orientation : Set where
-  root  : orientation
-  inner : orientation
 
 lastDart : forall {x y n} -> path x y (suc n) -> dart
 lastDart (cons e (nil _))         = mkDart e
@@ -109,27 +104,39 @@ sectionAppend : ∀ {r x y z m n}
 sectionAppend {q = cons _ _} (step e) j t = cons j t
 sectionAppend (cons c s)              j t = cons c (sectionAppend s j t)
 
-record space (r : dart -> dart) (m : orientation) {bp : Vertex} {len : ℕ}
+data orientation : Set where
+  root  : orientation
+  inner : orientation
+
+record space {n : ℕ} (r : rotMap n) (m : orientation) {bp : Vertex} {len : ℕ}
   (del : path bp bp (suc len)) : Set where
   constructor mkSpace
   field
-    adj   : section r bp bp (suc len) del
-    cycle : r (lastDart del) ≡ firstDart del
+    adj   : section (phi r) bp bp (suc len) del
+    cycle : (phi r) (lastDart del) ≡ firstDart del
     once : Unique (darts del)
 
-parseSpace : (r : dart → dart) (m : orientation) {bp : Vertex} {len : ℕ}
+data spaceTy {n}(r : rotMap n) : orientation -> Set where
+  s0 : spaceTy r inner
+  pt : Vertex -> spaceTy r root
+  sp : forall {m bp len} {del : path bp bp (suc len)}
+     -> space r m del
+     -> spaceTy r m
+
+parseSpace : forall {n} -> (r : rotMap n) (m : orientation) {bp : Vertex} {len : ℕ}
   (del : path bp bp (suc len)) → Maybe (space r m del)
 parseSpace r m del
-  with decideSection r del
+  with decideSection (phi r) del
 ... | no nadj = nothing
 ... | yes adj
-  with decideCycle r del
+  with decideCycle (phi r) del
 ... | no ncycle = nothing
 ... | yes cycle
   with decideOneLoop del
 ... | no nonce = nothing
 ... | yes once = just (mkSpace adj cycle once)
 
+{--
 data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
   Fin (suc idx) ->
   space r m {bp1} {idx} del1 ->
@@ -146,6 +153,22 @@ data rotate (idx : ℕ) : forall {r m bp1 bp2 del1 del2} ->
            (p2 : path bp3 bp2 idx) ->
     rotate idx (inject₁ k) s1 s2 ->
     rotate idx (suc k)     s1 s3
+--}
+
+data rotate {n : ℕ} (r : rotMap n) (idx : ℕ) : forall {m : orientation} ->
+  Fin (suc idx) ->
+  (u v : spaceTy r m) -> Set where
+  self : forall {m} {s : spaceTy r m} ->
+    rotate r idx zero s s
+  rebase : forall {m bp1 bp2 bp3 del1 p2 e}
+           {k : Fin idx}
+           {s1 : space r m {bp1} {idx} del1}
+           {s2 : space r m {bp2} {idx} (cons e p2)}
+           {s3 : space r m {bp3} {idx} (pathSnoc p2 e)} ->
+           (e  : Edge bp2 bp3) ->
+           (p2 : path bp3 bp2 idx) ->
+    rotate r idx (inject₁ k) (sp s1) (sp s2) ->
+    rotate r idx (suc k)     (sp s1) (sp s3)
 
 data Prefix : forall {x y z k n} -> path x y k -> path x z n -> Set where
   pnil  : forall {x z n} {q : path x z n} -> Prefix (nil x) q
@@ -160,7 +183,7 @@ data Infix : forall {x y u v k n} -> path x y k -> path u v n -> Set where
             {e : Edge u w} {q : path w v n} ->
     Infix p q -> Infix p (cons e q)
 
-data SubSection {r m bp n del} (s : space r m {bp} {n} del)
+data SubSection {k r m bp n del} (s : space {k} r m {bp} {n} del)
   {x y k} (rho : path x y k) : Set where
   sub : forall {j} {del' : path x x (suc n)} ->
     pathCycle del del' j ->
@@ -176,7 +199,7 @@ data Concat : forall {x y z a b c} ->
     Concat p q w ->
     Concat (cons e p) q (cons e w)
 
-data Split {r m bp n del} (s : space r m {bp} {n} del)
+data Split {k r m bp n del} (s : space {k} r m {bp} {n} del)
   {x y a b} (p : path x y a) (q : path y x b) : Set where
   split : forall {j} {del' : path x x (suc n)} ->
     pathCycle del del' j ->

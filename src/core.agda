@@ -41,16 +41,45 @@ mkDart (bwd e u v) dartEq mkDart (bwd e' u' v') with e ≟ e' | u ≟ u' | v ≟
 mkDart (fwd _ _ _) dartEq mkDart (bwd _ _ _) = no (λ ())
 mkDart (bwd _ _ _) dartEq mkDart (fwd _ _ _) = no (λ ())
 
-data Rot (v : Vertex) : Set where
-  r0 : Rot v
-  r1 : ∀ {x} → Edge v x → Rot v
-  r2 : ∀ {x y} → Edge v x → Edge v y → Rot v
-  r3 : ∀ {x y z} → Edge v x → Edge v y → Edge v z → Rot v
+data Rot : Vertex -> Set where
+  r0 : ∀ {v} -> Rot v
+  r1 : ∀ {v x} -> Edge v x -> Rot v
+  r2 : ∀ {v x y} -> Edge v x -> Edge v y -> Rot v
+  r3 : ∀ {v x y z} -> Edge v x -> Edge v y -> Edge v z -> Rot v
 
 data rotMap : ℕ → Set where
   nil  : rotMap 0
   cons : ∀ {n} (center : Vertex) → Rot center →
     rotMap n → rotMap (suc n)
+
+data mode : Set where
+  external : mode
+  internal : mode
+
+extend : (md : mode) -> (x alpha : Vertex) -> Rot x -> Rot x
+extend external x alpha (r0 {x})   = r1 (fwd 0 x alpha)
+extend external x alpha (r1 {u} e) = r2 e (fwd 0 u alpha)
+extend external x alpha (r2 {u} e f) = r3 e (fwd 0 u alpha) f
+extend internal x alpha (r0 {x})   = r1 (fwd 0 x alpha)
+extend internal x alpha (r1 {u} e) = r2 e (fwd 0 u alpha)
+extend internal x alpha (r2 {u} e f) = r3 e f (fwd 0 u alpha)
+extend md x alpha r                = r -- unacceptable
+
+newVertex : (x y alpha : Vertex) -> Rot alpha
+newVertex x y alpha = r2 (bwd 0 x alpha) (bwd 0 y alpha)
+
+updateRot : (c x y α : Vertex) -> (mdx mdy : mode) -> Rot c -> Rot c
+updateRot c x y α mdx mdy u with c ≟ x | c ≟ y
+... | yes _ | _     = extend mdx c α u
+... | _     | yes _ = extend mdy c α u
+... | no  _ | no  _ = u
+
+append : (k : ℕ) -> (mdx mdy : mode) -> (n : ℕ) -> rotMap n
+       -> (x y : Vertex) -> rotMap (suc n)
+append k mdx mdy zero    nil             x y = cons k (newVertex x y k) nil
+append k mdx mdy (suc n) (cons c u r)    x y =
+  cons c (updateRot c x y k mdx mdy u)
+         (append k mdx mdy n r x y)
 
 outs : ∀ {v} → Rot v → List dart
 outs r0         = []
